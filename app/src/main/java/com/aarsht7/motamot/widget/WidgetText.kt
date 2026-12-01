@@ -2,6 +2,7 @@ package com.aarsht7.motamot.widget
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -28,9 +29,9 @@ internal object WidgetText {
         fun fits(end: Int): Boolean {
             val value = text.substring(offset, end).trim()
             val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, width)
-                .setIncludePad(true).setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setIncludePad(true).setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).build()
-            return layout.height <= height && (0 until layout.lineCount).all { layout.getLineWidth(it) <= width + 0.5f }
+            return layout.height <= height && (0 until layout.lineCount).all { layout.getLineMax(it) <= width + 0.5f }
         }
         if (fits(text.length)) return Part(text.substring(offset).trim(), text.length, false)
         val characters = BreakIterator.getCharacterInstance(Locale.FRANCE).apply { setText(text) }

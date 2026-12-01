@@ -43,7 +43,15 @@ The [stacked serif wordmark](brand/README.md) is shared by the launcher, app hea
 
 The card shows one prompt or answer, a deck counter and one row of actions. Reveal and New deck now use primary blue; Again and Know it retain labelled red/green semantics. Controls have 48 dp minimum touch targets and visible pressed/focus outlines. A serif prompt, matte card surface and restrained warm border carry the app's visual identity onto the home screen. TalkBack reads the full prompt and describes review actions.
 
-The default 4 × 2 compact layout uses half the grid area of the original 4 × 4 placement. It removes instructional hints, keeps noun gender and the deck counter, and fits the prompt between 14 sp and 28 sp. Taller placements restore the expanded layout. Android 12 and later receive responsive RemoteViews for both heights; earlier versions select a layout from launcher resize options. The preview uses the compact layout. Resizing never changes the study session or its deadline.
+The default 4 × 2 compact layout uses half the grid area of the original 4 × 4 placement. A separate square layout supports resizing down to 110 × 110 dp for 2 × 2 grids. Android 12 and later receive layouts for the exact sizes reported by the launcher, with responsive size variants as a fallback; earlier Android versions use the host's resize options. The initial preview remains the default compact layout. See [Android's widget size guidance](https://developer.android.com/develop/ui/views/appwidgets/layouts).
+
+Every prompt uses native uniform text sizing from 14 sp to 28 sp. A measured word-boundary pager keeps longer text readable at that floor: the next arrow advances through question or answer parts, then changes to the eye or rating controls. There is no timer or review event for reading a part. Part offsets are stored with the widget session, checked in action intents and preserved on resize. Old taps cannot advance a new part or count another review.
+
+On square placements, the entire 48 dp header is one action target: the logo opens the app until a review can be undone; then the undo arrow and accessible action replace it. The small inner graphic is decorative, rather than a tiny touch target. Below 160 dp high the header collapses, keeping 48 dp review buttons and the readable prompt. Enlarging the widget restores the header and available undo. Larger text settings simplify visible metadata while keeping full descriptions for TalkBack. Resizing never replaces a deck or changes its cooldown.
+
+## Adaptive study typography
+
+Card prompts use measured line wrapping rather than a character-count threshold. They prefer three lines at up to 44 sp, with a 20 sp minimum; translations prefer two lines at 18–21 sp. Tracking tightens for display sizes and returns towards zero at smaller sizes, with more generous leading. When text still needs more room at its readable floor, the card grows and the Study screen scrolls. Examples and register notes wrap in full. Android font scaling remains in effect; the card does not compensate by shrinking the user's scale back down.
 
 ## Contrast
 

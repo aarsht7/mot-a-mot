@@ -22,6 +22,21 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WidgetTextTest {
+    @Test fun `trailing spaces at line wraps do not waste the rest of a page`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val text = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).words.maxBy { it.french.length }.french
+        val part = WidgetText.part(context, text, 0, 172, 76)
+        assertTrue("Use several readable lines before asking for another part", part.text.length >= 40)
+    }
+    @Test @Config(sdk = [26]) fun `readable pagination also works on Android eight`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val words = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).words
+        val text = words.maxBy { it.french.length }.french
+        val part = WidgetText.part(context, text, 0, 102, 38)
+        assertTrue(part.more)
+        assertTrue(part.text.isNotBlank())
+        assertTrue(part.end in 1 until text.length)
+    }
     @Test fun `every published face has readable complete parts at the minimum two by two size`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val words = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).words
@@ -45,6 +60,7 @@ class WidgetTextTest {
                 }
                 assertTrue("Clipped page of: $text", view.layout.height <= 38)
                 assertEquals(view.text.length, view.layout.getLineEnd(view.layout.lineCount - 1))
+                assertTrue((0 until view.layout.lineCount).all { view.layout.getLineMax(it) <= 102.5f })
                 assertTrue(view.textSize >= 14f)
                 all.append(text.substring(offset, part.end))
                 offset = part.end

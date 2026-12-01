@@ -171,14 +171,16 @@ class WidgetViewsTest {
                                 val prompt = view.findViewById<TextView>(R.id.widget_prompt)
                                 val floor = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, host.resources.displayMetrics)
                                 assertTrue("Unreadable text: $width x $height, $scale", prompt.textSize + 0.1f >= floor)
+                                val narrow = width < 220 || height < 160 || (height < 280 && scale > 1.3f)
                                 val budget = when {
                                     height < 160 -> height - 56 - if (scale <= 1.3f) (16 * scale).toInt() else 0
-                                    width < 220 -> height - 104
+                                    narrow -> height - 104
                                     height < 280 -> height - 112
                                     else -> height - 154 - (48 * scale).toInt()
                                 }
                                 val part = WidgetText.part(host, whole, state.textOffset,
-                                    width - if (width < 220 || height < 160) 8 else if (height < 280) 16 else 32, budget.coerceAtLeast(24))
+                                    width - if (narrow) 8 else if (height < 280) 16 else 32, budget.coerceAtLeast(24))
+                                assertEquals("Displayed part must match the preserved reading offset", part.text, prompt.text.toString())
                                 pieces += whole.substring(state.textOffset, part.end)
                                 if (width == 180 && height == 180 && scale == 1f && word.id == "encore-faudrait-il" &&
                                     !sentence && !reverse && !revealed && parts == 0)

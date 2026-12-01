@@ -21,7 +21,7 @@ These are our content-selection guidelines informed by the global scale, rather 
 
 ## Current coverage
 
-The first classified deck has 80 entries: 71 at A1 and 9 at A2. B1–C2 selectors intentionally show zero words until suitable entries are authored and reviewed. Do not move basic words into higher levels just to populate a filter. New suggestions can include a level, but maintainers make the final assignment.
+Deck version 3 has 230 entries: 96 at A1, 34 at A2 and 25 each at B1, B2, C1 and C2. The expansion adds 25 entries per level, including eight sentence patterns, four informal or idiomatic items and one verb with all six tense tables. See [coverage and references](vocabulary.md). Do not move basic words into higher levels merely to balance the counts. New suggestions can include a level, but maintainers make the final assignment.
 
 ## Behaviour and compatibility
 

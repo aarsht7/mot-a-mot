@@ -45,9 +45,9 @@ object WidgetViews {
                        compact: Boolean = compactSize(context, id), widthDp: Int = width(context, id),
                        heightDp: Int = if (compact) height(context, id) else height(context, id).coerceAtLeast(280)): RemoteViews {
         val dark = isDark(context, data.preferences.theme)
-        val narrow = widthDp < 220 || heightDp < 160
-        val tiny = heightDp < 160
         val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val narrow = widthDp < 220 || heightDp < 160 || (compact && scale > 1.3f)
+        val tiny = heightDp < 160
         return baseViews(context, dark, compact || narrow, narrow).apply {
             if (!compact && !narrow && scale > 1.3f) setViewVisibility(R.id.widget_hint, View.GONE)
             val number = if (session.complete) session.cards.size else session.position + 1
