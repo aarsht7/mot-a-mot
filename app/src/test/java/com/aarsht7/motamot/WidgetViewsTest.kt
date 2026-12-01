@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h892dp-mdpi-notnight")
+@Config(sdk = [35], qualifiers = "w412dp-h892dp-notnight-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WidgetViewsTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
