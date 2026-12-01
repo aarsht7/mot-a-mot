@@ -2,6 +2,7 @@ name: Android checks
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md', 'LICENSE']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,6 +23,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate the public vocabulary
         run: python3 scripts/validate_deck.py

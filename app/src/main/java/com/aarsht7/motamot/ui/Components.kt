@@ -64,7 +64,7 @@ fun BottomBar(selected: Destination, onSelect: (Destination) -> Unit) {
                     Destination.SETTINGS -> Icons.Outlined.Tune
                 }
                 val current = destination == selected
-                TextButton(onClick = { onSelect(destination) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { selected = current; role = Role.Tab },
+                TextButton(onClick = { onSelect(destination) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { this.selected = current; role = Role.Tab },
                     shape = RoundedCornerShape(23.dp), contentPadding = PaddingValues(vertical = 7.dp, horizontal = 2.dp),
                     colors = ButtonDefaults.textButtonColors(
                         containerColor = if(current) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
