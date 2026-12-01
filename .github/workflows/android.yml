@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate the public vocabulary
         run: python3 scripts/validate_deck.py
@@ -27,6 +29,14 @@ jobs:
         run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - name: Test, lint, and build the Android app
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - name: Export visual review frames
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib
+          for image in sorted(pathlib.Path('app/build/screenshots').glob('*.png')):
+              print('MOTAMOT_SCREENSHOT ' + image.name + ' ' + base64.b64encode(image.read_bytes()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
