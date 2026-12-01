@@ -41,6 +41,8 @@ The native RemoteViews widget uses the same semantic XML colors as the Compose a
 
 The card shows one prompt or answer, a deck counter and one row of actions. Reveal and New deck now use primary blue; Again and Know it retain labelled red/green semantics. Controls have 48 dp minimum touch targets and visible pressed/focus outlines. A serif prompt, matte card surface and restrained warm border carry the app's visual identity onto the home screen. TalkBack reads the full prompt and describes review actions.
 
+The default 4 × 2 compact layout uses half the grid area of the original 4 × 4 placement. It removes instructional hints, keeps noun gender and the deck counter, and fits the prompt between 14 sp and 28 sp. Taller placements restore the expanded layout. Android 12 and later receive responsive RemoteViews for both heights; earlier versions select a layout from launcher resize options. The preview uses the compact layout. Resizing never changes the study session or its deadline.
+
 ## Contrast
 
 The original light accent blue is 3.96:1 on the card, and cappuccino is 2.28:1. Use them for accent graphics or decorative trim. Brown `#8B6548` on `#EEE2D3` is 4.06:1, so small labels in that container use the derived darker ink `#65462F` (6.66:1). Soft border colors are decorative; essential boundaries use the stronger outline tokens.

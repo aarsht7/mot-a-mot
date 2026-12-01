@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
+import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -18,11 +20,20 @@ import java.util.Date
 object WidgetViews {
     fun update(context: Context, id: Int, data: LearningData, time: WidgetTime) {
         val session = data.widgetSessions[id] ?: return showError(context, id)
-        AppWidgetManager.getInstance(context).updateAppWidget(id, build(context, id, data, session, time))
+        val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // The launcher selects the best fit immediately as its actual size/orientation changes.
+            RemoteViews(mapOf(SizeF(220f, 160f) to build(context, id, data, session, time, compact = true),
+                SizeF(220f, 280f) to build(context, id, data, session, time, compact = false)))
+        } else build(context, id, data, session, time)
+        AppWidgetManager.getInstance(context).updateAppWidget(id, views)
     }
 
-    internal fun build(context: Context, id: Int, data: LearningData, session: WidgetSession, time: WidgetTime): RemoteViews {
-        return baseViews(context, data.preferences.theme).apply {
+    internal fun compactSize(context: Context, id: Int): Boolean = AppWidgetManager.getInstance(context)
+        .getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160) < 280
+
+    internal fun build(context: Context, id: Int, data: LearningData, session: WidgetSession, time: WidgetTime,
+                       compact: Boolean = compactSize(context, id)): RemoteViews {
+        return baseViews(context, data.preferences.theme, compact).apply {
             val number = if (session.complete) session.cards.size else session.position + 1
             setTextViewText(R.id.widget_progress, context.getString(R.string.widget_progress, number, session.cards.size))
             val undo = session.undo
@@ -41,7 +52,8 @@ object WidgetViews {
                 setTextViewTextSize(R.id.widget_prompt, TypedValue.COMPLEX_UNIT_SP, 28f)
                 val at = Date(time.wallMs + session.remaining(time))
                 val clock = android.text.format.DateFormat.getTimeFormat(context).format(at)
-                setTextViewText(R.id.widget_type, context.getString(R.string.widget_next_at, clock))
+                setTextViewText(R.id.widget_type, context.getString(if (compact) R.string.widget_next_at_compact else R.string.widget_next_at, clock))
+                setContentDescription(R.id.widget_type, context.getString(R.string.widget_next_at, clock))
                 setTextViewText(R.id.widget_hint, context.getString(R.string.widget_complete_hint, session.cards.size))
                 setViewVisibility(R.id.widget_ratings, View.GONE)
                 setViewVisibility(R.id.widget_reveal, View.VISIBLE)
@@ -65,7 +77,9 @@ object WidgetViews {
                     card.kind == "noun" -> context.getString(R.string.widget_noun_both)
                     else -> card.kind.replaceFirstChar(Char::titlecase)
                 }
-                setTextViewText(R.id.widget_type, context.getString(R.string.widget_card_type, language, kind))
+                val metadata = context.getString(R.string.widget_card_type, language, kind)
+                setTextViewText(R.id.widget_type, if (compact) kind else metadata)
+                setContentDescription(R.id.widget_type, metadata)
                 setTextViewText(R.id.widget_hint, context.getString(if (session.revealed) R.string.widget_answer_hint else R.string.widget_recall_hint))
                 setViewVisibility(R.id.widget_ratings, if (session.revealed) View.VISIBLE else View.GONE)
                 setViewVisibility(R.id.widget_reveal, if (session.revealed) View.GONE else View.VISIBLE)
@@ -78,7 +92,7 @@ object WidgetViews {
         }
     }
 
-    private fun baseViews(context: Context, theme: ThemeMode): RemoteViews {
+    private fun baseViews(context: Context, theme: ThemeMode, compact: Boolean): RemoteViews {
         val dark = when (theme) {
             ThemeMode.DARK -> true
             ThemeMode.LIGHT -> false
@@ -88,7 +102,7 @@ object WidgetViews {
         val primary = color(R.color.mot_light_primary, R.color.mot_dark_primary)
         val content = color(R.color.mot_light_text, R.color.mot_dark_text)
         val muted = color(R.color.mot_light_text_secondary, R.color.mot_dark_text_secondary)
-        return RemoteViews(context.packageName, R.layout.widget_practice).apply {
+        return RemoteViews(context.packageName, if (compact) R.layout.widget_practice_compact else R.layout.widget_practice).apply {
             setInt(android.R.id.background, "setBackgroundResource", if (dark) R.drawable.widget_background_dark else R.drawable.widget_background_light)
             setInt(R.id.widget_reveal, "setBackgroundResource", if (dark) R.drawable.widget_primary_dark else R.drawable.widget_primary_light)
             setInt(R.id.widget_again, "setBackgroundResource", if (dark) R.drawable.widget_again_dark else R.drawable.widget_again_light)
@@ -119,9 +133,10 @@ object WidgetViews {
 
     fun showError(context: Context, id: Int) {
         if (id !in WidgetUpdates.ids(context)) return
-        val views = baseViews(context, Repository(context.applicationContext).changes.value?.preferences?.theme ?: ThemeMode.SYSTEM).apply {
+        val compact = compactSize(context, id)
+        val views = baseViews(context, Repository(context.applicationContext).changes.value?.preferences?.theme ?: ThemeMode.SYSTEM, compact).apply {
             setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_error))
-            setTextViewText(R.id.widget_type, context.getString(R.string.widget_label))
+            setTextViewText(R.id.widget_type, context.getString(if (compact) R.string.widget_practice else R.string.widget_label))
             setTextViewText(R.id.widget_hint, context.getString(R.string.widget_error_hint))
             setTextViewText(R.id.widget_progress, "")
             setViewVisibility(R.id.widget_undo, View.GONE)

@@ -1,11 +1,17 @@
 package com.aarsht7.motamot
 
 import android.content.Context
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
+import android.graphics.Rect
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.os.Bundle
+import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
 import com.aarsht7.motamot.model.*
 import com.aarsht7.motamot.widget.PracticeWidgetProvider
@@ -28,9 +34,10 @@ class WidgetViewsTest {
     private val time = WidgetTime(1_800_000_000_000, 10_000, 4)
     private val card = WidgetCard("apprendre", "apprendre", "to learn", "Nous apprenons ensemble.", "We learn together.", "verb")
     private val session = WidgetSession("test-session", List(15) { card.copy(wordId = "apprendre-$it") })
-    private fun render(session: WidgetSession = this.session, theme: ThemeMode = ThemeMode.LIGHT): View {
-        val data = LearningData(preferences = Preferences(theme = theme), widgetSessions = mapOf(7 to session))
-        return WidgetViews.build(context, 7, data, session, time).apply(context, FrameLayout(context))
+    private fun render(session: WidgetSession = this.session, theme: ThemeMode = ThemeMode.LIGHT, compact: Boolean = false): View {
+        val reviews = session.undo?.let { mapOf(it.wordId to Review(lastEventId = it.eventId)) }.orEmpty()
+        val data = LearningData(preferences = Preferences(theme = theme), reviews = reviews, widgetSessions = mapOf(7 to session))
+        return WidgetViews.build(context, 7, data, session, time, compact).apply(context, FrameLayout(context))
     }
 
     @Test fun `question and answer show one face with accessible practice buttons`() {
@@ -45,19 +52,17 @@ class WidgetViewsTest {
         assertEquals(View.GONE, answer.findViewById<View>(R.id.widget_reveal).visibility)
         assertEquals(View.VISIBLE, answer.findViewById<View>(R.id.widget_ratings).visibility)
         assertNotNull(answer.findViewById<View>(R.id.widget_known).contentDescription)
-        capture(question, "widget-light")
-        capture(answer, "widget-answer")
+        capture(question, "widget-expanded-light")
     }
 
     @Test fun `manual dark theme overrides a light launcher and completion offers immediate refresh`() {
         val dark = render(theme = ThemeMode.DARK)
         assertEquals(context.getColor(R.color.mot_dark_text), dark.findViewById<TextView>(R.id.widget_prompt).currentTextColor)
-        capture(dark, "widget-dark")
+        capture(dark, "widget-expanded-dark")
         val done = render(session.copy(position = 15, finishedAt = time))
         assertEquals("New deck now", done.findViewById<TextView>(R.id.widget_reveal).text.toString())
         assertEquals(View.GONE, done.findViewById<View>(R.id.widget_ratings).visibility)
         assertTrue(done.findViewById<TextView>(R.id.widget_type).text.startsWith("Next deck after "))
-        capture(done, "widget-complete")
     }
 
     @Test fun `sentence and noun metadata remain clear`() {
@@ -82,12 +87,75 @@ class WidgetViewsTest {
         assertNotEquals(intent, WidgetViews.action(context, 7, WidgetAction.KNOWN, session))
     }
 
-    private fun capture(view: View, name: String) {
-        val width = 340
-        val height = 340
-        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
-        view.layout(0, 0, width, height)
+    @Test fun `half-height cards fit questions answers sentences undo and completion in both themes`() {
+        val undo = WidgetUndo(session.cards[0].wordId, "widget-event", null, "2026-12-01")
+        val active = session.copy(position = 1, undo = undo)
+        val sentence = active.copy(cards = active.cards.map { it.copy(sentence = true,
+            example = "Un billet pour Paris, s’il vous plaît.", exampleEnglish = "The school is at the end of the street.") })
+        val finished = active.copy(position = 15, undo = undo.copy(wordId = active.cards.last().wordId), finishedAt = time)
+        val cases = listOf(session, active, active.copy(revealed = true), sentence,
+            sentence.copy(revealed = true), finished)
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) for (state in cases) {
+            for ((width, height) in listOf(340 to 170, 220 to 160)) {
+                val view = render(state, theme, compact = true)
+                measure(view, width, height)
+                assertFits(view)
+                assertEquals(View.GONE, view.findViewById<View>(R.id.widget_hint).visibility)
+                val prompt = view.findViewById<TextView>(R.id.widget_prompt)
+                assertTrue(prompt.textSize >= 14f)
+            }
+        }
+        capture(render(session, compact = true), "widget-light", 340, 170)
+        capture(render(session.copy(revealed = true), compact = true), "widget-answer", 340, 170)
+        capture(render(session, ThemeMode.DARK, compact = true), "widget-dark", 340, 170)
+        capture(render(finished, compact = true), "widget-complete", 340, 170)
+    }
+
+    @Test @Config(sdk = [26]) fun `older Android switches layouts with launcher resize options`() {
+        val manager = AppWidgetManager.getInstance(context)
+        shadowOf(manager).addBoundWidget(7, AppWidgetProviderInfo().apply {
+            provider = ComponentName(context, PracticeWidgetProvider::class.java)
+            initialLayout = R.layout.widget_practice_compact
+        })
+        assertTrue(WidgetViews.compactSize(context, 7))
+        manager.updateAppWidgetOptions(7, Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 320) })
+        assertFalse(WidgetViews.compactSize(context, 7))
+        manager.updateAppWidgetOptions(7, Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160) })
+        assertTrue(WidgetViews.compactSize(context, 7))
+    }
+
+    private fun measure(view: View, width: Int, height: Int) {
+        repeat(2) {
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, width, height)
+        }
+    }
+
+    private fun assertFits(root: View) {
+        fun check(view: View) {
+            if (view.visibility != View.VISIBLE) return
+            if (view !== root) {
+                val bounds = Rect()
+                view.getDrawingRect(bounds)
+                (root as ViewGroup).offsetDescendantRectToMyCoords(view, bounds)
+                assertTrue("View ${view.id} leaves the card: $bounds", bounds.left >= 0 && bounds.top >= 0 && bounds.right <= root.width && bounds.bottom <= root.height)
+            }
+            if (view is TextView && view.text.isNotEmpty()) {
+                val layout = requireNotNull(view.layout)
+                assertTrue("Text clipped: ${view.text}", (0 until layout.lineCount).all { layout.getEllipsisCount(it) == 0 })
+                assertTrue("Text exceeds its height: ${view.text}", layout.height <= view.height - view.compoundPaddingTop - view.compoundPaddingBottom)
+            }
+            if (view.id in setOf(R.id.widget_reveal, R.id.widget_again, R.id.widget_known, R.id.widget_undo, R.id.widget_brand)) {
+                assertTrue("Touch target is too small", view.height >= 48 && view.width >= 48)
+            }
+            if (view is ViewGroup) for (index in 0 until view.childCount) check(view.getChildAt(index))
+        }
+        check(root)
+    }
+
+    private fun capture(view: View, name: String, width: Int = 340, height: Int = 340) {
+        measure(view, width, height)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         File("build/screenshots/$name.png").apply { parentFile?.mkdirs() }.outputStream().use {

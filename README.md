@@ -27,6 +27,8 @@ The starter deck contains **80 explicitly authored words and phrases**, includin
 
 Use **Settings → Add practice widget**, or long-press an empty space on the Android home screen, choose Widgets and find **Mot à Mot · 15-card practice**. Pinning support depends on the launcher; the widget picker is the fallback.
 
+The widget starts at **4 × 2 cells**, about half the area of its original 4 × 4 size. Long-press it and drag the resize handles to change its width or height. Taller placements show the expanded card; compact placements keep the prompt, noun gender, deck counter, undo and review controls, with text sized to fit. Actual cell dimensions and resize gestures depend on the launcher. Existing placements keep their current size after an app update: resize them, or remove and add the widget again for the smaller default. Resizing keeps the current deck and cooldown.
+
 - Each widget keeps a deck of **15 distinct cards**, shown one at a time: ten words and five short example sentences. A smaller vocabulary produces a smaller deck. Unfinished decks stay in place until completed.
 - Think of the answer, tap **Reveal answer**, then choose **Again** or **Know it**. **Undo** reverses the last widget review. Android launchers reserve horizontal swipes, so the widget uses tap controls.
 - The **one-hour break starts after the fifteenth rating**, rather than when a deck is first opened. The finished screen shows when the next deck becomes available. **New deck now** skips the wait.
@@ -71,7 +73,7 @@ Words are fetched only on request, over HTTPS, without an API token. Missing net
 
 1. Generate a release signing keystore privately using Android Studio's signed APK wizard or `keytool`. Back it up securely; keep the same key for every release. Never commit it.
 2. Set these GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.2.0`.
+3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.2.1`.
 4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes it with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published.
 
 Public sideloading requires Android's installation consent and may be subject to Android developer-verification requirements for the user's region and device. Check the [official distribution guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution) and [developer verification guidance](https://developer.android.com/developer-verification) before wider distribution.

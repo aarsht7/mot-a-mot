@@ -7,6 +7,7 @@
     <string name="widget_preview_progress">1 / 15</string>
     <string name="widget_preview_prompt">apprendre</string>
     <string name="widget_preview_type">French · Verb</string>
+    <string name="widget_preview_type_compact">Verb</string>
     <string name="widget_french">French</string>
     <string name="widget_english">English</string>
     <string name="widget_sentence">Sentence</string>
@@ -27,6 +28,8 @@
     <string name="widget_complete">One deck closer.</string>
     <string name="widget_complete_hint">%1$d cards reviewed. Time for a breather.</string>
     <string name="widget_next_at">Next deck after %1$s</string>
+    <string name="widget_next_at_compact">Next · %1$s</string>
+    <string name="widget_practice">Practice</string>
     <string name="widget_new_now">New deck now</string>
     <string name="widget_error">Could not load cards.</string>
     <string name="widget_error_hint">Your saved progress is kept. Tap Retry.</string>
