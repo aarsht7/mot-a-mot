@@ -29,8 +29,10 @@ jobs:
         run: python3 scripts/validate_deck.py
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - name: Test, lint, and build the Android app
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - name: Build the Android app
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Test and lint the Android app
+        run: ./gradlew testDebugUnitTest lintDebug --stacktrace
       - name: Export visual review frames
         if: always()
         run: |
@@ -48,6 +50,7 @@ jobs:
             app/build/test-results/
             app/build/screenshots/
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: mot-a-mot-development-apk
           path: app/build/outputs/apk/debug/*.apk

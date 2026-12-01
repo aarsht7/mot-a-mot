@@ -19,8 +19,15 @@ class AppUiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     private fun start() {
-        ui.waitUntil(15000) { ui.onAllNodesWithText("Let's learn").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Let's learn").performClick()
+        try {
+            ui.waitUntil(15000) { ui.onAllNodesWithText("A small daily ritual.").fetchSemanticsNodes().isNotEmpty() }
+            ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Let's learn"))
+            ui.onNodeWithText("Let's learn").performClick()
+        } catch (error: Throwable) {
+            runCatching { println(ui.onAllNodes(isRoot()).onLast().printToString()) }
+            runCatching { capture("startup-failure") }
+            throw error
+        }
         ui.onNodeWithText("apprendre").assertIsDisplayed()
     }
 
@@ -53,7 +60,7 @@ class AppUiTest {
 
     private fun capture(name: String) {
         ui.waitForIdle()
-        val file = File("build/screenshots/$name.png").apply { parentFile.mkdirs() }
+        val file = File("build/screenshots/$name.png").apply { parentFile?.mkdirs() }
         file.outputStream().use { ui.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
