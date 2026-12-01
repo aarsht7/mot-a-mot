@@ -11,6 +11,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
 import androidx.work.workDataOf
 import com.aarsht7.motamot.BuildConfig
 import com.aarsht7.motamot.data.Repository
@@ -71,13 +72,13 @@ object WidgetUpdates {
             Repository(context.applicationContext).updateProgress { latest ->
                 latest.copy(widgetSessions = latest.widgetSessions.filterKeys { it !in removed || it in live })
             }
-            removed.filterNot { it in live }.forEach { WorkManager.getInstance(context).cancelUniqueWork(workName(it)) }
+            removed.filterNot { it in live }.forEach { WorkManager.getInstance(context).cancelUniqueWork(workName(it)).await() }
         }
     }
 
     private fun workName(id: Int) = "mot-a-mot-widget-cooldown-$id"
 
-    private fun schedule(context: Context, id: Int, session: WidgetSession?, now: WidgetTime, fromTimer: Boolean) {
+    private suspend fun schedule(context: Context, id: Int, session: WidgetSession?, now: WidgetTime, fromTimer: Boolean) {
         val manager = WorkManager.getInstance(context)
         if (session?.complete == true) {
             val request = OneTimeWorkRequestBuilder<WidgetCooldownWorker>()
@@ -85,9 +86,10 @@ object WidgetUpdates {
                 .setInitialDelay(session.remaining(now), TimeUnit.MILLISECONDS)
                 .build()
             // The delay is always measured from the recorded final review, never from a resize/update.
-            manager.enqueueUniqueWork(workName(id), ExistingWorkPolicy.REPLACE, request)
+            // Keep goAsync alive until WorkManager has durably saved the delayed request.
+            manager.enqueueUniqueWork(workName(id), ExistingWorkPolicy.REPLACE, request).await()
         } else if (!fromTimer) {
-            manager.cancelUniqueWork(workName(id))
+            manager.cancelUniqueWork(workName(id)).await()
         }
     }
 

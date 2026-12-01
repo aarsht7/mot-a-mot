@@ -4,7 +4,7 @@ A quiet daily ritual for learning French, word by word. Native Kotlin and Jetpac
 
 ## Android preview
 
-The current app uses the [French Blue, Cream & Cappuccino design system](docs/design-system.md). The native screenshots below show the earlier green theme; they will be refreshed with the next Android render run. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
+The app and home-screen widget use the [French Blue, Cream & Cappuccino design system](docs/design-system.md). These previews are rendered from the native Android views under Robolectric. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
 
 | Study · light | Study · dark | Conjugations |
 | --- | --- | --- |
@@ -36,6 +36,10 @@ Use **Settings → Add practice widget**, or long-press an empty space on the An
 - System/light/dark appearance and practice direction follow app preferences. The current deck keeps its direction until the next deck, so an active question never flips languages unexpectedly. Resizing preserves progress.
 
 Each placed widget has its own deck. Review data is shared across placements; undo never replaces a newer review from the app or another widget. No exact-alarm permission, account or network request is needed for practice.
+
+| Widget · light | Widget · dark | Deck complete |
+| --- | --- | --- |
+| ![Home-screen question](docs/screenshots/widget-light.png) | ![Dark home-screen question](docs/screenshots/widget-dark.png) | ![Finished deck with refresh action](docs/screenshots/widget-complete.png) |
 
 ## Build and test
 

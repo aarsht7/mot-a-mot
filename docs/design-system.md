@@ -35,6 +35,12 @@ Additional roles support the supplied palette without replacing it:
 
 Status pills retain their text labels so meaning does not depend on color. Review-again and know-it controls, swipe feedback, and progress statistics use the same semantic roles. A two-tone keyboard focus ring remains visible on both filled and outlined controls. Selected navigation and chips have explicit outlines.
 
+## Home-screen widget
+
+The native RemoteViews widget uses the same semantic XML colors as the Compose app. Explicit light/dark drawable resources let a manual theme override the launcher's system appearance. The initial widget preview follows system appearance until the saved preference is loaded.
+
+The card shows one prompt or answer, a deck counter and one row of actions. Reveal and New deck now use primary blue; Again and Know it retain labelled red/green semantics. Controls have 48 dp minimum touch targets and visible pressed/focus outlines. A serif prompt, matte card surface and restrained warm border carry the app's visual identity onto the home screen. TalkBack reads the full prompt and describes review actions.
+
 ## Contrast
 
 The original light accent blue is 3.96:1 on the card, and cappuccino is 2.28:1. Use them for accent graphics or decorative trim. Brown `#8B6548` on `#EEE2D3` is 4.06:1, so small labels in that container use the derived darker ink `#65462F` (6.66:1). Soft border colors are decorative; essential boundaries use the stronger outline tokens.
@@ -47,4 +53,4 @@ python3 scripts/check_theme_contrast.py
 
 The audit reads the real XML resources, resolves aliases, and checks 126 text/graphic pairs across both themes. It includes selected controls, input selection, fixed Material roles, focus indicators, and representative 8%, 12%, and 16% interaction layers. Every audited text pair meets 4.5:1; every audited essential graphic pair meets 3:1. Disabled states, decorative trim and animation frames are outside that audit. It also checks XML validity, resource references and hardcoded component colors.
 
-This verifies the color assignments. Android rendering, device readability and full accessibility conformance still require native UI review. GitHub checks were intentionally skipped for this palette-only change; the screenshots in `docs/screenshots/` show the earlier green theme and will be regenerated during a later native render run.
+This verifies the color assignments. The native app and widget previews in `docs/screenshots/` are generated under Robolectric and reviewed in both themes. Physical-device readability, launcher behavior and full accessibility conformance still require testing on a phone.
