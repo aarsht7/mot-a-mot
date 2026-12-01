@@ -108,6 +108,15 @@ class AppUiTest {
         // Selecting an already-active filter must not reset a revealed card or its recall session.
         ui.onNodeWithTag("study-mode-all").performClick()
         ui.onNodeWithTag("translation", useUnmergedTree = true).assertTextEquals("to learn")
+        // A word opened from the library is a separate scope, even when its queue uses ALL scheduling.
+        ui.runOnIdle { model.practice(words.first()) }
+        ui.onNodeWithTag("study-mode-all").assertIsNotSelected()
+        ui.runOnIdle { org.junit.Assert.assertEquals(1, model.state.value.queue.size) }
+        ui.onNodeWithTag("study-mode-all").performClick().assertIsSelected()
+        ui.runOnIdle {
+            org.junit.Assert.assertFalse(model.state.value.singleWordPractice)
+            org.junit.Assert.assertEquals(words.size, model.state.value.queue.size)
+        }
     }
 
     @Test fun iconPracticeButtonsRevealRateAndUndo() {

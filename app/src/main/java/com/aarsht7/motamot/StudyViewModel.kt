@@ -24,6 +24,7 @@ data class StudyState(
     val data: LearningData = LearningData(),
     val queue: List<String> = emptyList(),
     val mode: StudyMode = StudyMode.DAILY,
+    val singleWordPractice: Boolean = false,
     val revealed: Boolean = false,
     val assisted: Boolean = false,
     val destination: Destination = Destination.STUDY,
@@ -173,7 +174,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setMode(mode: StudyMode) {
         val current = mutable.value
-        if (current.mode == mode && current.queue.isNotEmpty()) return
+        if (current.mode == mode && !current.singleWordPractice && current.queue.isNotEmpty()) return
         mutable.value = current.copy(mode = mode)
         rebuild()
     }
@@ -181,14 +182,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun rebuild() {
         val s = mutable.value
         mutable.value = s.copy(queue = ReviewEngine.queue(s.deck?.words.orEmpty(), s.data.reviews, s.mode, System.currentTimeMillis()),
-            revealed = false, assisted = false, canUndo = false, sessionCount = 0)
+            singleWordPractice = false, revealed = false, assisted = false, canUndo = false, sessionCount = 0)
         undo = null
         resetClock()
     }
 
     fun practice(word: Word) {
         mutable.value = mutable.value.copy(destination = Destination.STUDY, mode = StudyMode.ALL,
-            queue = listOf(word.id), revealed = false, assisted = false, canUndo = false, sessionCount = 0)
+            singleWordPractice = true, queue = listOf(word.id), revealed = false, assisted = false, canUndo = false, sessionCount = 0)
         undo = null
         resetClock()
     }

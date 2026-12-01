@@ -30,8 +30,8 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
     val context = LocalContext.current
     val spokenControls = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).isTouchExplorationEnabled
     val scroll = rememberScrollState()
-    LaunchedEffect(state.mode) { scroll.scrollTo(0) }
-    val description = when (state.mode) {
+    LaunchedEffect(state.mode, state.singleWordPractice) { scroll.scrollTo(0) }
+    val description = if (state.singleWordPractice) "Practising a selected word. Choose a mix to explore the deck." else when (state.mode) {
         StudyMode.DAILY -> "Due reviews and words you haven't studied yet."
         StudyMode.LEARNING -> "Another look at the words you're practising."
         StudyMode.ALL -> "Every word, including reviews scheduled for later."
@@ -44,7 +44,7 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             Spacer(Modifier.height(20.dp))
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 StudyMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(selected = state.mode == mode, onClick = { onMode(mode) },
+                    SegmentedButton(selected = state.mode == mode && !state.singleWordPractice, onClick = { onMode(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, StudyMode.entries.size), icon = {},
                         modifier = Modifier.heightIn(min = 48.dp).motFocusRing(SegmentedButtonDefaults.itemShape(index, StudyMode.entries.size))
                             .testTag("study-mode-${mode.name.lowercase()}"),
@@ -59,14 +59,14 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             Spacer(Modifier.height(14.dp))
             val word = state.current
             if(word != null) {
-                key(state.mode, word.id) {
+                key(state.mode, state.singleWordPractice, word.id) {
                     SwipeCard(word, state.revealed, state.data.preferences.reverse, state.data.preferences.reducedMotion,
                         onReveal, onRate, onRecallTime, onConjugate, Modifier.fillMaxWidth().height(cardHeight))
                 }
                 Spacer(Modifier.height(24.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     RoundAction("Undo last swipe", Icons.AutoMirrored.Outlined.Undo, state.canUndo, onUndo)
-                    Text("${state.queue.size} ${if(state.queue.size == 1) "word" else "words"} in ${state.mode.title}", style = MaterialTheme.typography.bodySmall,
+                    Text(if (state.singleWordPractice) "Selected word" else "${state.queue.size} ${if(state.queue.size == 1) "word" else "words"} in ${state.mode.title}", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     RoundAction("Listen in French", Icons.AutoMirrored.Outlined.VolumeUp, onClick = onListen)
                 }
@@ -93,14 +93,19 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             } else {
                 Box(Modifier.fillMaxWidth().heightIn(min = cardHeight), contentAlignment = Alignment.Center) {
                     EmptyState(when {
+                        state.singleWordPractice -> "Word reviewed."
                         state.mode == StudyMode.ALL -> "All words reviewed."
                         state.sessionCount > 0 -> "A little further along."
                         else -> "You're all caught up."
-                    }, when (state.mode) {
+                    }, if (state.singleWordPractice) "Choose All words to keep practising the full deck." else when (state.mode) {
                         StudyMode.ALL -> "You've reached the end of the full deck. Start again whenever you like."
                         StudyMode.LEARNING -> "Words you miss or recall slowly will appear here."
                         StudyMode.DAILY -> "Your next reviews will appear when they're due. Explore the full deck with All words."
-                    }, if (state.mode == StudyMode.ALL) "Start all words again" else "Check for due words", onRefresh)
+                    }, when {
+                        state.singleWordPractice -> "Explore all words"
+                        state.mode == StudyMode.ALL -> "Start all words again"
+                        else -> "Check for due words"
+                    }, if (state.singleWordPractice) ({ onMode(StudyMode.ALL) }) else onRefresh)
                 }
                 if(state.canUndo) TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("Undo last swipe") }
             }
