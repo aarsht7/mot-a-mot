@@ -77,13 +77,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markAssisted() { reveal(assisted = true) }
 
-    fun rate(knows: Boolean) {
+    fun elapsedRecall(): Long = clock.elapsed()
+
+    fun rate(knows: Boolean, elapsedMs: Long? = null) {
         val s = mutable.value
         val word = s.current ?: return
         if (s.loading) return
         val day = LocalDate.now().toString()
         val previous = s.data.reviews[word.id]
-        val review = ReviewEngine.rate(previous ?: Review(), knows, clock.elapsed(), s.assisted,
+        val review = ReviewEngine.rate(previous ?: Review(), knows, elapsedMs ?: clock.elapsed(), s.assisted,
             s.data.preferences.recallSeconds, System.currentTimeMillis())
         undo = Undo(word.id, previous, day, s.data.dailyCounts[day] ?: 0)
         val data = s.data.copy(reviews = s.data.reviews + (word.id to review),

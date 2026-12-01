@@ -11,9 +11,11 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.aarsht7.motamot.StudyState
@@ -22,12 +24,12 @@ import com.aarsht7.motamot.model.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> Unit,
-                onRate: (Boolean) -> Unit, onUndo: () -> Unit, onConjugate: () -> Unit,
-                onListen: () -> Unit, onRefresh: () -> Unit, onPreferences: () -> Unit) {
+                onRate: (Boolean, Long?) -> Unit, onRecallTime: () -> Long, onUndo: () -> Unit, onConjugate: () -> Unit,
+                onListen: () -> Unit, onRefresh: () -> Unit) {
     val context = LocalContext.current
     val spokenControls = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).isTouchExplorationEnabled
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cardHeight = (maxHeight - 337.dp).coerceIn(340.dp, 430.dp)
+        val cardHeight = (maxHeight - 337.dp).coerceIn(340.dp, 430.dp) * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.fillMaxWidth()) { PageTitle("One word closer.", "A little French, every day.") }
@@ -47,8 +49,10 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             Spacer(Modifier.height(14.dp))
             val word = state.current
             if(word != null) {
-                SwipeCard(word, state.revealed, state.data.preferences.reverse, state.data.preferences.reducedMotion,
-                    onReveal, onRate, onConjugate, Modifier.fillMaxWidth().height(cardHeight))
+                key(word.id) {
+                    SwipeCard(word, state.revealed, state.data.preferences.reverse, state.data.preferences.reducedMotion,
+                        onReveal, onRate, onRecallTime, onConjugate, Modifier.fillMaxWidth().height(cardHeight))
+                }
                 Spacer(Modifier.height(24.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     RoundAction("Undo last swipe", Icons.AutoMirrored.Outlined.Undo, state.canUndo, onUndo)
@@ -59,8 +63,8 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                 Spacer(Modifier.height(13.dp))
                 if(state.data.preferences.showRatingButtons || spokenControls) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { onRate(false) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-again")) { Text("Review again") }
-                        Button(onClick = { onRate(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-known")) { Text("I know it") }
+                        OutlinedButton(onClick = { onRate(false, null) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-again")) { Text("Review again") }
+                        Button(onClick = { onRate(true, null) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-known")) { Text("I know it") }
                     }
                 } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("←  Review again", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

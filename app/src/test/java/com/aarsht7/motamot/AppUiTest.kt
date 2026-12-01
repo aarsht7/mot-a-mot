@@ -28,12 +28,13 @@ class AppUiTest {
         start()
         capture("study-light")
         ui.onNodeWithTag("reveal-area").performClick()
-        ui.onNodeWithTag("translation").assertTextEquals("to learn")
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertTextEquals("to learn")
         ui.onNodeWithTag("study-card").performTouchInput { swipeLeft() }
         ui.onNodeWithText("être").assertIsDisplayed()
         ui.onNodeWithContentDescription("Undo last swipe").performClick()
         ui.onNodeWithText("apprendre").assertIsDisplayed()
-        ui.onNodeWithTag("translation").assertDoesNotExist()
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithText("0 / 15 today").assertIsDisplayed()
     }
 
     @Test fun conjugationAndDarkTheme() {
@@ -53,6 +54,6 @@ class AppUiTest {
     private fun capture(name: String) {
         ui.waitForIdle()
         val file = File("build/screenshots/$name.png").apply { parentFile.mkdirs() }
-        file.outputStream().use { ui.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        file.outputStream().use { ui.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

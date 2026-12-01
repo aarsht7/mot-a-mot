@@ -1,6 +1,7 @@
 package com.aarsht7.motamot.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.aarsht7.motamot.BuildConfig
 import com.aarsht7.motamot.StudyState
@@ -28,13 +30,13 @@ private fun SettingGroup(title: String, content: @Composable ColumnScope.() -> U
 
 @Composable
 private fun SwitchSetting(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.heightIn(min = 60.dp),
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange).heightIn(min = 60.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked, onCheckedChange = onChange)
+        Switch(checked, onCheckedChange = null)
     }
 }
 
@@ -48,7 +50,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
         PageTitle("Make it yours.", "A comfortable place to keep learning.")
         SettingGroup("Appearance") {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { theme ->
                     FilterChip(theme == p.theme, { onPreferences { it.copy(theme = theme) } },
                         label = { Text(theme.name.lowercase().replaceFirstChar(Char::titlecase)) }, modifier = Modifier.heightIn(min = 48.dp))
@@ -59,7 +61,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
         }
         SettingGroup("Your practice") {
             Text("Daily goal", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 15, 30).forEach { goal ->
                     FilterChip(goal == p.goal, { onPreferences { it.copy(goal = goal) } }, label = { Text("$goal words") }, modifier = Modifier.heightIn(min = 48.dp))
                 }
@@ -67,7 +69,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("Comfortable recall time", style = MaterialTheme.typography.titleMedium)
             Text("A right swipe after this time stays in Learning. There is no countdown to race.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(8, 12, 20, 30).forEach { seconds ->
                     FilterChip(seconds == p.recallSeconds, { onPreferences { it.copy(recallSeconds = seconds) } },
                         label = { Text("${seconds}s") }, modifier = Modifier.heightIn(min = 48.dp))

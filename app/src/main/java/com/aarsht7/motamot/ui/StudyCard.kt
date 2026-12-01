@@ -37,7 +37,7 @@ import kotlin.math.sign
 /** Drag follows the finger exactly. Release velocity projects intent and drives the settle spring. */
 @Composable
 fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Boolean,
-              onReveal: () -> Unit, onRate: (Boolean) -> Unit, onConjugate: () -> Unit,
+              onReveal: () -> Unit, onRate: (Boolean, Long?) -> Unit, onRecallTime: () -> Long, onConjugate: () -> Unit,
               modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -47,15 +47,16 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
     var committed by remember(word.id) { mutableStateOf(false) }
     var motion: Job? by remember(word.id) { mutableStateOf(null) }
     val latestRate by rememberUpdatedState(onRate)
+    val latestRecallTime by rememberUpdatedState(onRecallTime)
     val latestReveal by rememberUpdatedState(onReveal)
     val currentOffset = if(dragging) dragPosition else position.value
     val shape = RoundedCornerShape(30.dp)
     BoxWithConstraints(modifier) {
         val widthPx = constraints.maxWidth.toFloat()
         val slop = with(density) { 10.dp.toPx() }
-        val gesture = Modifier.pointerInput(word.id, reducedMotion) {
+        val gesture = Modifier.pointerInput(word.id, reducedMotion, widthPx) {
             awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = true)
+                val down = awaitFirstDown(requireUnconsumed = false)
                 motion?.cancel()
                 dragPosition = position.value
                 dragging = true
@@ -86,6 +87,7 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 val projected = releasedAt + (speed / 1000f) * 0.998f / (1 - 0.998f)
                 val commit = released && !cancelled && horizontal && abs(projected) > widthPx * 0.36f
                 val direction = sign(projected)
+                val recallAtRelease = latestRecallTime()
                 motion = scope.launch {
                     position.snapTo(releasedAt)
                     dragging = false
@@ -94,7 +96,7 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                         if(!reducedMotion) position.animateTo(direction * widthPx * 1.35f,
                             spring(dampingRatio = 0.85f, stiffness = 550f), initialVelocity = speed)
                         committed = true
-                        latestRate(direction > 0)
+                        latestRate(direction > 0, recallAtRelease)
                     } else {
                         if(reducedMotion) position.snapTo(0f)
                         else position.animateTo(0f, spring(dampingRatio = 0.9f, stiffness = 650f), initialVelocity = speed)
@@ -103,9 +105,9 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
             }
         }
         Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 13.dp.toPx(); scaleX = 0.93f; rotationZ = 2f },
-            shape = shape, color = MaterialTheme.colorScheme.surfaceVariant)
+            shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) {}
         Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 7.dp.toPx(); scaleX = 0.97f; rotationZ = -1f },
-            shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant))
+            shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {}
         Surface(Modifier.fillMaxSize().testTag("study-card")
             .graphicsLayer {
                 translationX = if(reducedMotion) 0f else currentOffset
@@ -113,8 +115,8 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 alpha = if(reducedMotion) 1f else (1f - abs(currentOffset) / (widthPx * 4f)).coerceIn(0.55f, 1f)
             }.then(gesture).semantics {
                 customActions = listOf(
-                    CustomAccessibilityAction("Review again") { latestRate(false); true },
-                    CustomAccessibilityAction("I know it") { latestRate(true); true },
+                    CustomAccessibilityAction("Review again") { latestRate(false, null); true },
+                    CustomAccessibilityAction("I know it") { latestRate(true, null); true },
                 )
             }, shape = shape, shadowElevation = 3.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

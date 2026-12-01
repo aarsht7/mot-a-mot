@@ -12,6 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aarsht7.motamot.model.*
@@ -60,7 +64,7 @@ fun BottomBar(selected: Destination, onSelect: (Destination) -> Unit) {
                     Destination.SETTINGS -> Icons.Outlined.Tune
                 }
                 val current = destination == selected
-                TextButton(onClick = { onSelect(destination) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                TextButton(onClick = { onSelect(destination) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { selected = current; role = Role.Tab },
                     shape = RoundedCornerShape(23.dp), contentPadding = PaddingValues(vertical = 7.dp, horizontal = 2.dp),
                     colors = ButtonDefaults.textButtonColors(
                         containerColor = if(current) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,

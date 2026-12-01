@@ -137,16 +137,16 @@ class MainActivity : ComponentActivity() {
                         state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         state.error != null -> EmptyState("Couldn't open your words", state.error, "Try again", vm::load)
                         else -> when(state.destination) {
-                            Destination.STUDY -> StudyScreen(state, vm::setMode, { vm.reveal() }, { knows ->
+                            Destination.STUDY -> StudyScreen(state, vm::setMode, { vm.reveal() }, { knows, elapsed ->
                                 if(state.data.preferences.haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                vm.rate(knows)
-                            }, vm::undo, { vm.markAssisted(); conjugationId = state.current?.id }, {
+                                vm.rate(knows, elapsed)
+                            }, vm::elapsedRecall, vm::undo, { vm.markAssisted(); conjugationId = state.current?.id }, {
                                 if(speechReady) {
                                     // Hearing French reveals the answer in reverse practice.
                                     vm.markAssisted()
                                     engine?.speak(state.current?.french.orEmpty(), TextToSpeech.QUEUE_FLUSH, null, "word")
                                 } else vm.message("Install a French voice in Android's Text-to-speech settings to listen")
-                            }, vm::rebuild, { vm.navigate(Destination.SETTINGS) })
+                            }, vm::rebuild)
                             Destination.WORDS -> WordsScreen(state, vm::practice)
                             Destination.PROGRESS -> ProgressScreen(state)
                             Destination.SETTINGS -> SettingsScreen(state, vm::preferences,
