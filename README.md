@@ -4,7 +4,7 @@ A quiet daily ritual for learning French, word by word. Native Kotlin and Jetpac
 
 ## Android preview
 
-Native Compose renders from the Android UI checks. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
+The current app uses the [French Blue, Cream & Cappuccino design system](docs/design-system.md). The native screenshots below show the earlier green theme; they will be refreshed with the next Android render run. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
 
 | Study · light | Study · dark | Conjugations |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ Open the repository in a compatible Android Studio, or install JDK 17, Android S
 
 ```sh
 python3 scripts/validate_deck.py
+python3 scripts/check_theme_contrast.py
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
@@ -73,7 +74,7 @@ The complete earlier static website and its history are preserved on [`archive/w
 
 ## Design and contributions
 
-Warm neutral surfaces, a restrained green accent, platform typography, a serif word face, generous touch targets and direct manipulation keep attention on the word. Spring motion follows drag velocity and can be interrupted before a review is committed. Android font scaling and system animation settings are respected; the app adds a gentler-motion preference.
+Cream and navy matte surfaces, French blue actions, restrained cappuccino accents, platform typography, a serif word face, generous touch targets and direct manipulation keep attention on the word. Green indicates known words and muted red indicates review-again states. The [design system](docs/design-system.md) documents the shared tokens and local contrast audit. Spring motion follows drag velocity and can be interrupted before a review is committed. Android font scaling and system animation settings are respected; the app adds a gentler-motion preference.
 
 Review changes on a real phone with TalkBack, large text, gesture navigation, a small screen, landscape, offline mode and both themes before a broad release. Automated screenshots do not prove physical-device polish or pronunciation availability.
 

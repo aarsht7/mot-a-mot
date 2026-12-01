@@ -3,6 +3,6 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#F5F4F0</item>
+        <item name="android:windowBackground">@color/mot_window_background</item>
     </style>
 </resources>

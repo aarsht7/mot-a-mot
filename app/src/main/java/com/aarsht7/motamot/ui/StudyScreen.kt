@@ -38,7 +38,8 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                 StudyMode.entries.forEachIndexed { index, mode ->
                     SegmentedButton(selected = state.mode == mode, onClick = { onMode(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, StudyMode.entries.size), icon = {},
-                        modifier = Modifier.heightIn(min = 48.dp), label = { Text(mode.title, style = MaterialTheme.typography.labelLarge) })
+                        modifier = Modifier.heightIn(min = 48.dp).motFocusRing(SegmentedButtonDefaults.itemShape(index, StudyMode.entries.size)),
+                        label = { Text(mode.title, style = MaterialTheme.typography.labelLarge) })
                 }
             }
             Spacer(Modifier.height(17.dp))
@@ -63,8 +64,14 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                 Spacer(Modifier.height(13.dp))
                 if(state.data.preferences.showRatingButtons || spokenControls) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { onRate(false, null) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-again")) { Text("Review again") }
-                        Button(onClick = { onRate(true, null) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rate-known")) { Text("I know it") }
+                        OutlinedButton(onClick = { onRate(false, null) },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.motColors.unknown.content),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.motColors.unknown.content),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).motFocusRing().testTag("rate-again")) { Text("Review again") }
+                        Button(onClick = { onRate(true, null) },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.motColors.known.content,
+                                contentColor = MaterialTheme.colorScheme.onPrimary),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).motFocusRing().testTag("rate-known")) { Text("I know it") }
                     }
                 } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("←  Review again", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -77,7 +84,7 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                         else "Your next reviews will appear when they're due. You can explore All words anytime.",
                         "Check for due words", onRefresh)
                 }
-                if(state.canUndo) TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp)) { Text("Undo last swipe") }
+                if(state.canUndo) TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("Undo last swipe") }
             }
             Spacer(Modifier.height(8.dp))
         }

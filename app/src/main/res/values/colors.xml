@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Single source of color values for Compose, Android windows, and the launcher. -->
+    <color name="mot_transparent">#00000000</color>
+    <color name="mot_cappuccino">#C4A484</color>
+    <color name="mot_scrim">@color/mot_dark_background</color>
+
+    <!-- French Blue, Cream &amp; Cappuccino: light palette. -->
+    <color name="mot_light_primary">#1F3A6D</color>
+    <color name="mot_light_on_primary">@color/mot_light_surface</color>
+    <color name="mot_light_primary_container">#E5EDF8</color>
+    <color name="mot_light_on_primary_container">@color/mot_light_primary</color>
+    <color name="mot_light_accent">#3B82C4</color>
+    <color name="mot_light_secondary">#8B6548</color>
+    <color name="mot_light_on_secondary">@color/mot_light_surface</color>
+    <color name="mot_light_secondary_container">#EEE2D3</color>
+    <!-- Darker ink makes small labels on cappuccino containers AA readable. -->
+    <color name="mot_light_on_secondary_container">#65462F</color>
+    <color name="mot_light_background">#FAF5E9</color>
+    <color name="mot_light_text">#222C3D</color>
+    <color name="mot_light_surface">#FFFCF7</color>
+    <color name="mot_light_surface_raised">#F7F1E5</color>
+    <color name="mot_light_text_secondary">#756B61</color>
+    <color name="mot_light_border">#E2D6C5</color>
+    <!-- Decorative borders stay soft; essential control outlines exceed 3:1. -->
+    <color name="mot_light_control_outline">#8C7C6A</color>
+    <color name="mot_light_navigation">@color/mot_light_surface</color>
+    <color name="mot_light_known">#276650</color>
+    <color name="mot_light_known_container">#E3EFE6</color>
+    <color name="mot_light_unknown">#9F463F</color>
+    <color name="mot_light_unknown_container">#F6E5DF</color>
+    <color name="mot_light_inverse_surface">@color/mot_light_primary</color>
+    <color name="mot_light_inverse_text">@color/mot_light_surface</color>
+    <color name="mot_light_inverse_primary">@color/mot_light_surface</color>
+
+    <!-- French Blue, Cream &amp; Cappuccino: dark palette. -->
+    <color name="mot_dark_primary">#8AB4E8</color>
+    <color name="mot_dark_on_primary">@color/mot_dark_background</color>
+    <color name="mot_dark_primary_container">#294268</color>
+    <color name="mot_dark_on_primary_container">@color/mot_dark_text</color>
+    <color name="mot_dark_accent">@color/mot_dark_primary</color>
+    <color name="mot_dark_secondary">#E8D4BD</color>
+    <color name="mot_dark_on_secondary">@color/mot_dark_background</color>
+    <color name="mot_dark_secondary_container">#3D3531</color>
+    <color name="mot_dark_on_secondary_container">@color/mot_dark_secondary</color>
+    <color name="mot_dark_background">#0F192B</color>
+    <color name="mot_dark_navigation">#162338</color>
+    <color name="mot_dark_surface">#1E2D45</color>
+    <color name="mot_dark_surface_raised">#293A53</color>
+    <color name="mot_dark_text">#F5EDE0</color>
+    <color name="mot_dark_text_secondary">#B5BDCA</color>
+    <color name="mot_dark_border">#34435A</color>
+    <color name="mot_dark_control_outline">#7F8CA2</color>
+    <color name="mot_dark_known">#A6D4B2</color>
+    <color name="mot_dark_known_container">#243A31</color>
+    <color name="mot_dark_unknown">#E5A59A</color>
+    <color name="mot_dark_unknown_container">#492E30</color>
+    <color name="mot_dark_inverse_surface">@color/mot_light_secondary_container</color>
+    <color name="mot_dark_inverse_text">@color/mot_light_text</color>
+    <color name="mot_dark_inverse_primary">@color/mot_light_primary</color>
+
+    <!-- Native chrome uses the same palette; the launcher keeps a stable brand mark. -->
+    <color name="mot_window_background">@color/mot_light_background</color>
+    <color name="mot_launcher_background">@color/mot_light_primary</color>
+    <color name="mot_launcher_back_card">@color/mot_cappuccino</color>
+    <color name="mot_launcher_front_card">@color/mot_light_surface</color>
+    <color name="mot_launcher_ink">@color/mot_light_primary</color>
+</resources>

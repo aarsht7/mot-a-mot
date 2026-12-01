@@ -118,20 +118,20 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                     CustomAccessibilityAction("Review again") { latestRate(false, null); true },
                     CustomAccessibilityAction("I know it") { latestRate(true, null); true },
                 )
-            }, shape = shape, shadowElevation = 3.dp,
+            }, shape = shape, shadowElevation = 2.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Eyebrow(if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind)
                     if(word.kind == "verb") TextButton(onClick = onConjugate,
-                        contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.Outlined.AutoStories, null, Modifier.size(16.dp))
+                        contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) {
+                        Icon(Icons.Outlined.AutoStories, null, Modifier.size(16.dp), tint = MaterialTheme.motColors.accent)
                         Spacer(Modifier.width(6.dp))
                         Text("Conjugate", style = MaterialTheme.typography.labelLarge)
                     } else Spacer(Modifier.height(48.dp))
                 }
-                Column(Modifier.weight(1f).fillMaxWidth().clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
+                Column(Modifier.weight(1f).fillMaxWidth().motFocusRing(RoundedCornerShape(18.dp)).clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
                     .testTag("reveal-area"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(if(reverse) word.english else word.french, fontFamily = if(reverse) FontFamily.SansSerif else FontFamily.Serif,
                         fontSize = if((if(reverse) word.english else word.french).length > 15) 34.sp else 44.sp,
@@ -143,7 +143,7 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                         modifier = Modifier.testTag("translation"))
                     else Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.TouchApp, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Outlined.TouchApp, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.secondary)
                             Spacer(Modifier.width(8.dp))
                             Text("Reveal meaning", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
@@ -167,12 +167,13 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 Spacer(Modifier.height(5.dp))
             }
         }
+        val swipeColors = if(currentOffset > 0) MaterialTheme.motColors.known else MaterialTheme.motColors.unknown
         if(abs(currentOffset) > slop * 2) Surface(modifier = Modifier.align(Alignment.TopCenter).padding(top = 70.dp)
             .graphicsLayer { alpha = (abs(currentOffset) / (widthPx * 0.22f)).coerceIn(0f, 1f) },
-            color = if(currentOffset > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+            color = swipeColors.container,
             shape = RoundedCornerShape(14.dp), shadowElevation = 2.dp) {
             Text(if(currentOffset > 0) "I KNOW IT" else "REVIEW AGAIN", Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                style = MaterialTheme.typography.labelLarge, color = if(currentOffset > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                style = MaterialTheme.typography.labelLarge, color = swipeColors.content)
         }
     }
 }

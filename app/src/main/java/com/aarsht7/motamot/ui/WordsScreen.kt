@@ -45,7 +45,7 @@ fun WordsScreen(state: StudyState, onWord: (Word) -> Unit) {
         item {
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(listOf("All", "Verbs", "Nouns", "Learning", "Known")) { label ->
-                    FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
+                    MotFilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
         }
@@ -53,7 +53,7 @@ fun WordsScreen(state: StudyState, onWord: (Word) -> Unit) {
         if(matches.isEmpty()) item { EmptyState("No words here yet.", "Try another search or filter.") }
         items(matches, key = { it.id }) { word ->
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Study ${word.french}") { onWord(word) }) {
+                modifier = Modifier.fillMaxWidth().motFocusRing(RoundedCornerShape(20.dp)).clickable(onClickLabel = "Study ${word.french}") { onWord(word) }) {
                 Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(word.french, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)

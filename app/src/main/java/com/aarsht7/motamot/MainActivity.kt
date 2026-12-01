@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
         state.deck?.words?.firstOrNull { it.id == conjugationId }?.let { word -> ConjugationSheet(word) { conjugationId = null } }
         if(pendingImport != null) AlertDialog(onDismissRequest = { pendingImport = null },
             title = { Text("Restore this backup?") }, text = { Text("It will replace the progress and settings on this device. Export your current progress first if you'd like to keep it.") },
-            confirmButton = { TextButton(onClick = { pendingImport?.let(vm::importBackup); pendingImport = null }) { Text("Restore") } },
-            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } })
+            confirmButton = { TextButton(onClick = { pendingImport?.let(vm::importBackup); pendingImport = null }, modifier = Modifier.motFocusRing()) { Text("Restore") } },
+            dismissButton = { TextButton(onClick = { pendingImport = null }, modifier = Modifier.motFocusRing()) { Text("Cancel") } })
     }
 }

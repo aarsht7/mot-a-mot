@@ -29,7 +29,7 @@ fun ConjugationSheet(word: Word, onDismiss: () -> Unit) {
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(tenses) { label -> FilterChip(label == tense, { tense = label }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) }
+                    items(tenses) { label -> MotFilterChip(label == tense, { tense = label }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) }
                 }
             }
             item { Text(if(tense == "Subjonctif") "Forms follow « que »." else "Subject + verb form", style = MaterialTheme.typography.bodySmall,
@@ -47,7 +47,7 @@ fun ConjugationSheet(word: Word, onDismiss: () -> Unit) {
                 Text("Compound tenses show masculine agreement. With être, agree the past participle with the subject: allé → allée, allés, allées. Other agreement depends on the sentence.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to the card") } }
+            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) { Text("Back to the card") } }
         }
     }
 }
@@ -71,7 +71,7 @@ fun WelcomeSheet(onDismiss: () -> Unit) {
             item { Instruction("03", "Swipe right when you know it", "Slow recall stays in Learning. There is no visible timer or pressure.") }
             item { Text("Verbs have conjugation tables at the top. Nouns show gender. Listening or checking conjugations counts as help, so the word stays in Learning.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) { Text("Let's learn") } }
+            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).motFocusRing()) { Text("Let's learn") } }
         }
     }
 }

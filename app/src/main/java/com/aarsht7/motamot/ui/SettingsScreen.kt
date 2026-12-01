@@ -30,7 +30,8 @@ private fun SettingGroup(title: String, content: @Composable ColumnScope.() -> U
 
 @Composable
 private fun SwitchSetting(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange).heightIn(min = 60.dp),
+    Row(Modifier.fillMaxWidth().motFocusRing(RoundedCornerShape(14.dp))
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onChange).heightIn(min = 60.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -52,7 +53,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { theme ->
-                    FilterChip(theme == p.theme, { onPreferences { it.copy(theme = theme) } },
+                    MotFilterChip(theme == p.theme, { onPreferences { it.copy(theme = theme) } },
                         label = { Text(theme.name.lowercase().replaceFirstChar(Char::titlecase)) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
@@ -63,7 +64,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("Daily goal", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 15, 30).forEach { goal ->
-                    FilterChip(goal == p.goal, { onPreferences { it.copy(goal = goal) } }, label = { Text("$goal / day") }, modifier = Modifier.heightIn(min = 48.dp))
+                    MotFilterChip(goal == p.goal, { onPreferences { it.copy(goal = goal) } }, label = { Text("$goal / day") }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
             Text("A goal counts reviews, including another look at the same word.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -72,7 +73,7 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(8, 12, 20, 30).forEach { seconds ->
-                    FilterChip(seconds == p.recallSeconds, { onPreferences { it.copy(recallSeconds = seconds) } },
+                    MotFilterChip(seconds == p.recallSeconds, { onPreferences { it.copy(recallSeconds = seconds) } },
                         label = { Text("${seconds}s") }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
@@ -84,22 +85,22 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("No account or tracking. Export a backup before moving phones or uninstalling the app. A backup includes your settings and study history.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Export backup") }
-                OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Restore") }
+                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f).heightIn(min = 48.dp).motFocusRing()) { Text("Export backup") }
+                OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f).heightIn(min = 48.dp).motFocusRing()) { Text("Restore") }
             }
         }
         SettingGroup("Updates") {
             Text("Word deck · v${state.deck?.version ?: 1}", style = MaterialTheme.typography.titleMedium)
             Text("${state.deck?.words?.size ?: 0} words available offline. New word decks keep your existing progress.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onWordsUpdate, enabled = !state.updating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            OutlinedButton(onClick = onWordsUpdate, enabled = !state.updating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) {
                 Text(if(state.updating) "Checking updates…" else "Update words")
             }
             Text("App · ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             Text("App downloads open on GitHub. Android asks you to approve installation.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onAppUpdate, enabled = !state.updating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Check app updates") }
-            if(state.releaseUrl != null) Button(onClick = onRelease, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            OutlinedButton(onClick = onAppUpdate, enabled = !state.updating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) { Text("Check app updates") }
+            if(state.releaseUrl != null) Button(onClick = onRelease, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) {
                 Text("View update"); Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp))
             }
         }
@@ -107,8 +108,8 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("Word by word.", style = MaterialTheme.typography.titleLarge)
             Text("An independent, open source French learning app. No ads. No analytics. Pronunciation uses the French voice installed on your phone; voice downloads may need an internet connection.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp)) { Text("How to practise") }
-            TextButton(onClick = onSource, modifier = Modifier.heightIn(min = 48.dp)) { Text("Source code & word corrections ↗") }
+            TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("How to practise") }
+            TextButton(onClick = onSource, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("Source code & word corrections ↗") }
         }
         Spacer(Modifier.height(6.dp))
     }
