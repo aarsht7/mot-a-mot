@@ -33,7 +33,8 @@ object WidgetViews {
 
     internal fun build(context: Context, id: Int, data: LearningData, session: WidgetSession, time: WidgetTime,
                        compact: Boolean = compactSize(context, id)): RemoteViews {
-        return baseViews(context, data.preferences.theme, compact).apply {
+        val dark = isDark(context, data.preferences.theme)
+        return baseViews(context, dark, compact).apply {
             val number = if (session.complete) session.cards.size else session.position + 1
             setTextViewText(R.id.widget_progress, context.getString(R.string.widget_progress, number, session.cards.size))
             val undo = session.undo
@@ -57,7 +58,8 @@ object WidgetViews {
                 setTextViewText(R.id.widget_hint, context.getString(R.string.widget_complete_hint, session.cards.size))
                 setViewVisibility(R.id.widget_ratings, View.GONE)
                 setViewVisibility(R.id.widget_reveal, View.VISIBLE)
-                setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_new_now))
+                setImageViewResource(R.id.widget_reveal, if (dark) R.drawable.widget_icon_refresh_dark else R.drawable.widget_icon_refresh_light)
+                setContentDescription(R.id.widget_reveal, context.getString(R.string.widget_new_now))
                 setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.REFRESH, session))
                 setContentDescription(R.id.widget_prompt, context.getString(R.string.widget_complete))
                 setOnClickPendingIntent(R.id.widget_prompt, action(context, id, WidgetAction.RENDER, session))
@@ -83,7 +85,7 @@ object WidgetViews {
                 setTextViewText(R.id.widget_hint, context.getString(if (session.revealed) R.string.widget_answer_hint else R.string.widget_recall_hint))
                 setViewVisibility(R.id.widget_ratings, if (session.revealed) View.VISIBLE else View.GONE)
                 setViewVisibility(R.id.widget_reveal, if (session.revealed) View.GONE else View.VISIBLE)
-                setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_reveal))
+                setContentDescription(R.id.widget_reveal, context.getString(R.string.widget_reveal))
                 setOnClickPendingIntent(R.id.widget_prompt, action(context, id, WidgetAction.REVEAL, session))
                 setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.REVEAL, session))
                 setOnClickPendingIntent(R.id.widget_again, action(context, id, WidgetAction.AGAIN, session))
@@ -92,14 +94,14 @@ object WidgetViews {
         }
     }
 
-    private fun baseViews(context: Context, theme: ThemeMode, compact: Boolean): RemoteViews {
-        val dark = when (theme) {
+    private fun isDark(context: Context, theme: ThemeMode): Boolean = when (theme) {
             ThemeMode.DARK -> true
             ThemeMode.LIGHT -> false
             ThemeMode.SYSTEM -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         }
+
+    private fun baseViews(context: Context, dark: Boolean, compact: Boolean): RemoteViews {
         fun color(light: Int, night: Int) = context.getColor(if (dark) night else light)
-        val primary = color(R.color.mot_light_primary, R.color.mot_dark_primary)
         val content = color(R.color.mot_light_text, R.color.mot_dark_text)
         val muted = color(R.color.mot_light_text_secondary, R.color.mot_dark_text_secondary)
         return RemoteViews(context.packageName, if (compact) R.layout.widget_practice_compact else R.layout.widget_practice).apply {
@@ -110,13 +112,13 @@ object WidgetViews {
             listOf(R.id.widget_brand, R.id.widget_undo, R.id.widget_prompt).forEach {
                 setInt(it, "setBackgroundResource", if (dark) R.drawable.widget_touch_dark else R.drawable.widget_touch_light)
             }
-            setTextColor(R.id.widget_brand, primary)
-            setTextColor(R.id.widget_undo, primary)
+            setImageViewResource(R.id.widget_brand, if (dark) R.drawable.brand_wordmark_dark else R.drawable.brand_wordmark_light)
+            setImageViewResource(R.id.widget_undo, if (dark) R.drawable.widget_icon_undo_dark else R.drawable.widget_icon_undo_light)
+            setImageViewResource(R.id.widget_reveal, if (dark) R.drawable.widget_icon_reveal_dark else R.drawable.widget_icon_reveal_light)
+            setImageViewResource(R.id.widget_again, if (dark) R.drawable.widget_icon_again_dark else R.drawable.widget_icon_again_light)
+            setImageViewResource(R.id.widget_known, if (dark) R.drawable.widget_icon_known_dark else R.drawable.widget_icon_known_light)
             setTextColor(R.id.widget_prompt, content)
             listOf(R.id.widget_progress, R.id.widget_type, R.id.widget_hint).forEach { setTextColor(it, muted) }
-            setTextColor(R.id.widget_reveal, color(R.color.mot_light_on_primary, R.color.mot_dark_on_primary))
-            setTextColor(R.id.widget_again, color(R.color.mot_light_unknown, R.color.mot_dark_unknown))
-            setTextColor(R.id.widget_known, color(R.color.mot_light_known, R.color.mot_dark_known))
         }
     }
 
@@ -134,7 +136,8 @@ object WidgetViews {
     fun showError(context: Context, id: Int) {
         if (id !in WidgetUpdates.ids(context)) return
         val compact = compactSize(context, id)
-        val views = baseViews(context, Repository(context.applicationContext).changes.value?.preferences?.theme ?: ThemeMode.SYSTEM, compact).apply {
+        val dark = isDark(context, Repository(context.applicationContext).changes.value?.preferences?.theme ?: ThemeMode.SYSTEM)
+        val views = baseViews(context, dark, compact).apply {
             setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_error))
             setTextViewText(R.id.widget_type, context.getString(if (compact) R.string.widget_practice else R.string.widget_label))
             setTextViewText(R.id.widget_hint, context.getString(R.string.widget_error_hint))
@@ -142,7 +145,8 @@ object WidgetViews {
             setViewVisibility(R.id.widget_undo, View.GONE)
             setViewVisibility(R.id.widget_ratings, View.GONE)
             setViewVisibility(R.id.widget_reveal, View.VISIBLE)
-            setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_retry))
+            setImageViewResource(R.id.widget_reveal, if (dark) R.drawable.widget_icon_refresh_dark else R.drawable.widget_icon_refresh_light)
+            setContentDescription(R.id.widget_reveal, context.getString(R.string.widget_retry))
             setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.RENDER, null))
         }
         AppWidgetManager.getInstance(context).updateAppWidget(id, views)

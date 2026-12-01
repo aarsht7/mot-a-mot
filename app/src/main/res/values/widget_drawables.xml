@@ -1,6 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <item type="drawable" name="widget_background">@drawable/widget_background_light</item>
-    <item type="drawable" name="widget_primary">@drawable/widget_primary_light</item>
-    <item type="drawable" name="widget_known">@drawable/widget_known_light</item>
-    <item type="drawable" name="widget_again">@drawable/widget_again_light</item>
+  <item type="drawable" name="widget_background">@drawable/widget_background_light</item>
+  <item type="drawable" name="widget_primary">@drawable/widget_primary_light</item>
+  <item type="drawable" name="widget_known">@drawable/widget_known_light</item>
+  <item type="drawable" name="widget_again">@drawable/widget_again_light</item>
+  <item type="drawable" name="widget_icon_reveal">@drawable/widget_icon_reveal_light</item>
+  <item type="drawable" name="widget_icon_again">@drawable/widget_icon_again_light</item>
+  <item type="drawable" name="widget_icon_known">@drawable/widget_icon_known_light</item>
+  <item type="drawable" name="widget_icon_refresh">@drawable/widget_icon_refresh_light</item>
+  <item type="drawable" name="widget_icon_undo">@drawable/widget_icon_undo_light</item>
+  <item type="drawable" name="brand_wordmark">@drawable/brand_wordmark_light</item>
 </resources>

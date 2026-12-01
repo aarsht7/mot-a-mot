@@ -39,6 +39,8 @@ Status pills retain their text labels so meaning does not depend on color. Revie
 
 The native RemoteViews widget uses the same semantic XML colors as the Compose app. Explicit light/dark drawable resources let a manual theme override the launcher's system appearance. The initial widget preview follows system appearance until the saved preference is loaded.
 
+The [stacked serif wordmark](brand/README.md) is shared by the launcher, app header and widget. Header vectors have transparent backgrounds and explicit light/dark ink; the launcher uses system appearance and supports monochrome themed icons. The Study destination retains its Material card symbol. Familiar practice actions use eye, cross, checkmark, undo and refresh icons with accessible descriptions; navigation and conjugation keep visible labels.
+
 The card shows one prompt or answer, a deck counter and one row of actions. Reveal and New deck now use primary blue; Again and Know it retain labelled red/green semantics. Controls have 48 dp minimum touch targets and visible pressed/focus outlines. A serif prompt, matte card surface and restrained warm border carry the app's visual identity onto the home screen. TalkBack reads the full prompt and describes review actions.
 
 The default 4 × 2 compact layout uses half the grid area of the original 4 × 4 placement. It removes instructional hints, keeps noun gender and the deck counter, and fits the prompt between 14 sp and 28 sp. Taller placements restore the expanded layout. Android 12 and later receive responsive RemoteViews for both heights; earlier versions select a layout from launcher resize options. The preview uses the compact layout. Resizing never changes the study session or its deadline.
@@ -53,6 +55,6 @@ Run the local audit with:
 python3 scripts/check_theme_contrast.py
 ```
 
-The audit reads the real XML resources, resolves aliases, and checks 126 text/graphic pairs across both themes. It includes selected controls, input selection, fixed Material roles, focus indicators, and representative 8%, 12%, and 16% interaction layers. Every audited text pair meets 4.5:1; every audited essential graphic pair meets 3:1. Disabled states, decorative trim and animation frames are outside that audit. It also checks XML validity, resource references and hardcoded component colors.
+The audit reads the real XML resources, resolves aliases, and checks 128 text/graphic pairs across both themes. It includes selected controls, input selection, fixed Material roles, focus indicators, and representative 8%, 12%, and 16% interaction layers. Every audited text pair meets 4.5:1; every audited essential graphic pair meets 3:1. Disabled states, decorative trim and animation frames are outside that audit. It also checks XML validity, resource references and hardcoded component colors.
 
 This verifies the color assignments. The native app and widget previews in `docs/screenshots/` are generated under Robolectric and reviewed in both themes. Physical-device readability, launcher behavior and full accessibility conformance still require testing on a phone.

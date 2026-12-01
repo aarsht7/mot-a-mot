@@ -29,6 +29,8 @@ jobs:
         run: python3 scripts/validate_deck.py
       - name: Check theme contrast
         run: python3 scripts/check_theme_contrast.py
+      - name: Check generated brand vectors
+        run: python3 scripts/generate_brand_assets.py --check
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - name: Build the Android app

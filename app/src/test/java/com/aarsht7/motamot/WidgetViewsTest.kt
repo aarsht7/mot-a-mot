@@ -52,6 +52,8 @@ class WidgetViewsTest {
         assertEquals(View.GONE, answer.findViewById<View>(R.id.widget_reveal).visibility)
         assertEquals(View.VISIBLE, answer.findViewById<View>(R.id.widget_ratings).visibility)
         assertNotNull(answer.findViewById<View>(R.id.widget_known).contentDescription)
+        assertEquals("Reveal answer", question.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
+        assertEquals("I know this answer", answer.findViewById<View>(R.id.widget_known).contentDescription.toString())
         capture(question, "widget-expanded-light")
     }
 
@@ -60,7 +62,7 @@ class WidgetViewsTest {
         assertEquals(context.getColor(R.color.mot_dark_text), dark.findViewById<TextView>(R.id.widget_prompt).currentTextColor)
         capture(dark, "widget-expanded-dark")
         val done = render(session.copy(position = 15, finishedAt = time))
-        assertEquals("New deck now", done.findViewById<TextView>(R.id.widget_reveal).text.toString())
+        assertEquals("New deck now", done.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
         assertEquals(View.GONE, done.findViewById<View>(R.id.widget_ratings).visibility)
         assertTrue(done.findViewById<TextView>(R.id.widget_type).text.startsWith("Next deck after "))
     }

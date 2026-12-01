@@ -12,13 +12,14 @@ The app and home-screen widget use the [French Blue, Cream & Cappuccino design s
 
 ## Learn
 
-- Think of the meaning, then tap to reveal the English translation and an example sentence.
+- Think of the meaning, then tap the eye or card to reveal the English translation and an example sentence. Optional review controls use a cross for Again and a checkmark for Know it, with accessible descriptions.
 - Swipe left to review again in ten minutes. Swipe right when you know it. Recall taking longer than your chosen threshold stays in Learning for tomorrow.
 - Successful fast recalls are spaced at 1, 3, 7, 14, 30 and 60 days. This is a simple scheduling policy, not a calibrated FSRS model or a guarantee of mastery.
 - Recall timing stops at reveal and pauses in the background or while a sheet is open. Listening and conjugation lookup count as help and keep a right swipe in Learning.
 - Undo reverses your last swipe, including its schedule and daily count.
 - Verb cards have a Conjugate control at the top: présent, passé composé, imparfait, futur simple, conditionnel and subjonctif. French verbs have no grammatical gender. Nouns show gender; adjectives include feminine-form notes where useful.
 - Search both languages, choose English → French practice, and check your daily activity and vocabulary progress.
+- The home filters have distinct scopes: Daily mix includes due reviews and unseen words; Learning includes missed or assisted/slow recalls; All words includes the full vocabulary even when its reviews are scheduled for later. Each filter shows its scope and queue count. Selecting the active filter preserves the current card; a completed All words session offers Start all words again.
 - Choose system, light or dark appearance, gentler motion, a daily goal, haptics, and optional rating buttons. TalkBack also exposes review actions and displays buttons.
 
 The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. There are no claimed official CEFR levels. Grammar and examples can still benefit from native-speaker review. Corrections are welcome.
@@ -30,8 +31,8 @@ Use **Settings → Add practice widget**, or long-press an empty space on the An
 The widget starts at **4 × 2 cells**, about half the area of its original 4 × 4 size. Long-press it and drag the resize handles to change its width or height. Taller placements show the expanded card; compact placements keep the prompt, noun gender, deck counter, undo and review controls, with text sized to fit. Actual cell dimensions and resize gestures depend on the launcher. Existing placements keep their current size after an app update: resize them, or remove and add the widget again for the smaller default. Resizing keeps the current deck and cooldown.
 
 - Each widget keeps a deck of **15 distinct cards**, shown one at a time: ten words and five short example sentences. A smaller vocabulary produces a smaller deck. Unfinished decks stay in place until completed.
-- Think of the answer, tap **Reveal answer**, then choose **Again** or **Know it**. **Undo** reverses the last widget review. Android launchers reserve horizontal swipes, so the widget uses tap controls.
-- The **one-hour break starts after the fifteenth rating**, rather than when a deck is first opened. The finished screen shows when the next deck becomes available. **New deck now** skips the wait.
+- Think of the answer, tap the **eye** to reveal, then choose the **cross** (Again) or **checkmark** (Know it). The **undo arrow** reverses the last widget review. All icons have accessible action names. Android launchers reserve horizontal swipes, so the widget uses tap controls.
+- The **one-hour break starts after the fifteenth rating**, rather than when a deck is first opened. The finished screen shows when the next deck becomes available. Its **refresh icon** (New deck now) skips the wait.
 - A persistent background task prepares the next deck after the hour. Android may delay it under battery-saving rules. Tapping the finished card also checks whether the hour has passed; New deck now is always available on a finished deck. An unread deck never rotates away on a timer.
 - Reviews and daily activity are shared with the app and saved together with the card position. The widget works offline and resumes after process death or reboot. New decks prioritise due reviews and unseen words, avoiding the previous fifteen where the vocabulary allows.
 - The launcher cannot measure attention time: Know it on a word is an explicit self-rating. A sentence provides context, so a correct sentence answer keeps the underlying word in Learning. There are no timed-recall penalties in the widget.
@@ -73,7 +74,7 @@ Words are fetched only on request, over HTTPS, without an API token. Missing net
 
 1. Generate a release signing keystore privately using Android Studio's signed APK wizard or `keytool`. Back it up securely; keep the same key for every release. Never commit it.
 2. Set these GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.2.1`.
+3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.3.0`.
 4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes it with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published.
 
 Public sideloading requires Android's installation consent and may be subject to Android developer-verification requirements for the user's region and device. Check the [official distribution guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution) and [developer verification guidance](https://developer.android.com/developer-verification) before wider distribution.

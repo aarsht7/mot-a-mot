@@ -141,12 +141,11 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                     if(revealed) Text(if(reverse) word.french else word.english, color = MaterialTheme.colorScheme.primary,
                         fontSize = 21.sp, lineHeight = 28.sp, textAlign = TextAlign.Center,
                         modifier = Modifier.testTag("translation"))
-                    else Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.TouchApp, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Reveal meaning", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
+                    else FilledTonalIconButton(onClick = latestReveal,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                        modifier = Modifier.size(48.dp).motFocusRing().testTag("reveal-button")) {
+                        Icon(Icons.Outlined.Visibility, "Reveal meaning", Modifier.size(23.dp))
                     }
                 }
                 if(revealed) {

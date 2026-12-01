@@ -40,6 +40,7 @@ def composite(foreground, background, opacity):
 
 
 text_pairs = [
+    ("Brand wordmark on background", "brand_ink", "background"),
     ("Primary text on background", "text", "background"),
     ("Primary text on cards/dialogs", "text", "surface"),
     ("Primary text on raised surfaces", "text", "surface_raised"),

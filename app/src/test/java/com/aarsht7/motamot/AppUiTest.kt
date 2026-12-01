@@ -9,6 +9,9 @@ import com.aarsht7.motamot.model.Destination
 import com.aarsht7.motamot.model.LearningData
 import com.aarsht7.motamot.model.Preferences
 import com.aarsht7.motamot.model.ThemeMode
+import com.aarsht7.motamot.model.Review
+import com.aarsht7.motamot.model.Knowledge
+import com.aarsht7.motamot.model.StudyMode
 import kotlinx.serialization.encodeToString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -73,6 +76,51 @@ class AppUiTest {
         ui.onNodeWithText("A small daily ritual.").assertIsDisplayed()
         ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Let's learn"))
         ui.onNodeWithText("Let's learn").performClick()
+    }
+
+    @Test fun allWordsIncludesFutureReviewsAndSwitchesBetweenTheHomeFilters() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val words = requireNotNull(model.state.value.deck).words
+        val future = System.currentTimeMillis() + 86_400_000
+        ui.runOnIdle {
+            model.importBackup(codec.encodeToString(LearningData(welcomed = true,
+                reviews = words.associate { it.id to Review(Knowledge.KNOWN, successes = 1, dueAt = future, reviews = 1) } +
+                    (words.first().id to Review(Knowledge.LEARNING, dueAt = future, reviews = 1)),
+                preferences = Preferences(theme = ThemeMode.LIGHT))))
+            model.clearNotice()
+        }
+        ui.onNodeWithText("You're all caught up.").assertIsDisplayed()
+        ui.onNodeWithTag("study-mode-all").performClick().assertIsSelected()
+        ui.runOnIdle {
+            org.junit.Assert.assertEquals(StudyMode.ALL, model.state.value.mode)
+            org.junit.Assert.assertEquals(words.map { it.id }.toSet(), model.state.value.queue.toSet())
+        }
+        ui.onNodeWithText("apprendre").assertIsDisplayed()
+        ui.onNodeWithText("Every word, including reviews scheduled for later.").assertIsDisplayed()
+        capture("study-all-words")
+        ui.onNodeWithTag("study-mode-learning").performClick().assertIsSelected()
+        ui.runOnIdle { org.junit.Assert.assertEquals(1, model.state.value.queue.size) }
+        ui.onNodeWithTag("study-mode-daily").performClick().assertIsSelected()
+        ui.onNodeWithText("You're all caught up.").assertIsDisplayed()
+        ui.onNodeWithTag("study-mode-all").performClick()
+        ui.onNodeWithTag("reveal-area").performClick()
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertTextEquals("to learn")
+        // Selecting an already-active filter must not reset a revealed card or its recall session.
+        ui.onNodeWithTag("study-mode-all").performClick()
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertTextEquals("to learn")
+    }
+
+    @Test fun iconPracticeButtonsRevealRateAndUndo() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        ui.runOnIdle { model.preferences { it.copy(showRatingButtons = true) } }
+        ui.onNodeWithTag("brand-logo").assertContentDescriptionEquals("Mot à Mot")
+        ui.onNodeWithTag("reveal-button").assertContentDescriptionEquals("Reveal meaning").performClick()
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertTextEquals("to learn")
+        ui.onNodeWithTag("rate-again").assertContentDescriptionEquals("Review again").performClick()
+        ui.onNodeWithText("être").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Undo last swipe").performClick()
+        ui.onNodeWithText("apprendre").assertIsDisplayed()
+        ui.onNodeWithTag("rate-known").assertContentDescriptionEquals("I know it")
     }
 
     private fun capture(name: String) {

@@ -66,9 +66,11 @@ fun WelcomeSheet(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 Text("Think of the meaning, reveal it, then make one simple choice.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item { Instruction("01", "Tap to reveal", "Try to recall the word before checking the English meaning.") }
+            item { Instruction("01", "Tap to reveal", "Try to recall the word, then tap the eye or card to check its meaning.") }
             item { Instruction("02", "Swipe left to review again", "Missed words return sooner. A slip is easy to undo.") }
             item { Instruction("03", "Swipe right when you know it", "Slow recall stays in Learning. There is no visible timer or pressure.") }
+            item { Text("With review buttons enabled, the cross means Again and the checkmark means Know it. The widget uses the same icons, plus undo and refresh arrows.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             item { Text("Verbs have conjugation tables at the top. Nouns show gender. Listening or checking conjugations counts as help, so the word stays in Learning.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).motFocusRing()) { Text("Let's learn") } }

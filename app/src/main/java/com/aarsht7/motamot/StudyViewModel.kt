@@ -171,7 +171,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun navigate(destination: Destination) { mutable.value = mutable.value.copy(destination = destination) }
 
-    fun setMode(mode: StudyMode) { mutable.value = mutable.value.copy(mode = mode); rebuild() }
+    fun setMode(mode: StudyMode) {
+        val current = mutable.value
+        if (current.mode == mode && current.queue.isNotEmpty()) return
+        mutable.value = current.copy(mode = mode)
+        rebuild()
+    }
 
     fun rebuild() {
         val s = mutable.value

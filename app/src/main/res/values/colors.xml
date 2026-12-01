@@ -61,10 +61,13 @@
 
     <!-- Native chrome uses the same palette; the launcher keeps a stable brand mark. -->
     <color name="mot_window_background">@color/mot_light_background</color>
-    <color name="mot_launcher_background">@color/mot_light_primary</color>
-    <color name="mot_launcher_back_card">@color/mot_cappuccino</color>
-    <color name="mot_launcher_front_card">@color/mot_light_surface</color>
-    <color name="mot_launcher_ink">@color/mot_light_primary</color>
+    <color name="mot_light_brand_ink">@color/mot_light_primary</color>
+    <color name="mot_light_brand_accent">@color/mot_light_secondary</color>
+    <color name="mot_dark_brand_ink">@color/mot_dark_text</color>
+    <color name="mot_dark_brand_accent">@color/mot_cappuccino</color>
+    <color name="mot_brand_ink">@color/mot_light_brand_ink</color>
+    <color name="mot_brand_accent">@color/mot_light_brand_accent</color>
+    <color name="mot_launcher_background">@color/mot_light_background</color>
     <color name="mot_widget_primary">@color/mot_light_primary</color>
     <color name="mot_widget_on_primary">@color/mot_light_on_primary</color>
     <color name="mot_widget_text">@color/mot_light_text</color>
