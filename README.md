@@ -34,7 +34,7 @@ The starter deck contains **80 explicitly authored words and phrases**, includin
 
 ## Suggest new words
 
-Use the [quick word suggestion form](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) for one or several `English | French` pairs. Only the list is required; maintainers add and verify grammar, examples and conjugations. Use the [detailed entry form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml) if you already have those details. These GitHub forms require an account and publish the issue publicly. Suggestions are reviewed before they enter the deck.
+Use the [quick word suggestion form](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) for one or several `English | French` pairs. Only the list is required; maintainers add and verify grammar, examples and conjugations. Use the [detailed entry form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml) if you already have those details. These GitHub forms require an account and repository access; issues become public if the repository is public. Suggestions are reviewed before they enter the deck.
 
 The app does not yet have an account-free receiving channel. A public form, prefilled email draft or Android share flow can provide one once its destination is configured. See [the contribution guide](CONTRIBUTING.md) for the differences and the complete published-word format.
 
@@ -76,6 +76,8 @@ Every push to `main` runs these checks in GitHub Actions and uploads test report
 ## GitHub distribution
 
 GitHub is the public source and distribution channel; the Android app runs on the phone.
+
+For this account-free distribution design, the repository must be public: the app's word-deck request does not authenticate to GitHub. A private repository restricts the issue forms and raw word-deck URL to authorized access. Alternatively, publish the deck at a separate public location and update the app's deck URL. A public contribution form can receive suggestions regardless of repository visibility.
 
 | Item | Location | How updates work |
 | --- | --- | --- |

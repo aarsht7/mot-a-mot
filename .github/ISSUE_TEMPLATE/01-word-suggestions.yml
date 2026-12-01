@@ -9,7 +9,7 @@ body:
 
         Write one `English | French` pair per line. Words, verbs and short sentences are welcome. If you are unsure about a translation, say so in the notes; you do not need to prepare JSON or conjugation tables.
 
-        Maintainers review suggestions, check duplicates and add the details needed for learning cards. Submitting an issue does not automatically publish words in the app. GitHub issues are public.
+        Maintainers review suggestions, check duplicates and add the details needed for learning cards. Submitting an issue does not automatically publish words in the app. Suggestions are visible to everyone with access to this repository.
   - type: textarea
     id: word-pairs
     attributes:

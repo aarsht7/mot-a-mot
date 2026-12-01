@@ -16,7 +16,7 @@ Only the list is required. Topic, context and reference links are optional. If a
 
 For a single entry with grammar and examples, use [Suggest a word with details](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml). The form asks for French, English, word type, topic, noun gender or Not a noun, and a translated example. It also offers fields for conjugations, usage notes, references and a suggested ID. You may leave uncertain verb forms for maintainers to complete.
 
-Both GitHub routes require a GitHub account, and issue contents are public. Suggestions are proposals: submitting an issue does not change the app's public deck.
+Both GitHub routes require a GitHub account and access to this repository. For a private repository, only people with access can use its issue forms; for a public repository, issue contents are public. Suggestions are proposals: submitting an issue does not change the app's deck.
 
 ## Without a GitHub account
 

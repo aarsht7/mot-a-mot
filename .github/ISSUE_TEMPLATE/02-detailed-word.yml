@@ -7,7 +7,7 @@ body:
       value: |
         This form collects the details used by the app. If you only have word pairs, choose **Suggest words (quick list)** instead.
 
-        Maintainers verify every entry before publication. French in the bundled deck is `fr-FR`; mention regional or register differences in the notes. GitHub issues are public.
+        Maintainers verify every entry before publication. French in the bundled deck is `fr-FR`; mention regional or register differences in the notes. Suggestions are visible to everyone with access to this repository.
   - type: input
     id: french
     attributes:
