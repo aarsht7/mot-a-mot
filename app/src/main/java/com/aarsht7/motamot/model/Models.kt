@@ -14,7 +14,16 @@ data class Word(
     val exampleEnglish: String,
     val note: String = "",
     val conjugations: Map<String, List<String>> = emptyMap(),
+    val level: CefrLevel? = null,
 )
+
+/** Suggested difficulty for the displayed meaning, not a proficiency assessment. */
+@Serializable enum class CefrLevel(val description: String) {
+    A1("Beginner"), A2("Elementary"), B1("Intermediate"),
+    B2("Upper intermediate"), C1("Advanced"), C2("Proficient")
+}
+
+fun Word.matchesLevel(selected: CefrLevel?): Boolean = selected == null || level == selected
 
 @Serializable
 data class Deck(val schemaVersion: Int, val version: Int, val language: String, val words: List<Word>) {
@@ -63,6 +72,7 @@ data class Preferences(
     val reducedMotion: Boolean = false,
     val showRatingButtons: Boolean = false,
     val reverse: Boolean = false,
+    val practiceLevel: CefrLevel? = null,
 )
 
 @Serializable

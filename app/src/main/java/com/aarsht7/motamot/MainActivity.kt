@@ -146,8 +146,8 @@ class MainActivity : ComponentActivity() {
                                     vm.markAssisted()
                                     engine?.speak(state.current?.french.orEmpty(), TextToSpeech.QUEUE_FLUSH, null, "word")
                                 } else vm.message("Install a French voice in Android's Text-to-speech settings to listen")
-                            }, vm::rebuild)
-                            Destination.WORDS -> WordsScreen(state, vm::practice)
+                            }, vm::rebuild, vm::selectLevel)
+                            Destination.WORDS -> WordsScreen(state, vm::practice, vm::selectLevel)
                             Destination.PROGRESS -> ProgressScreen(state)
                             Destination.SETTINGS -> SettingsScreen(state, vm::preferences,
                                 { export.launch("mot-a-mot-backup.json") }, { restore.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },

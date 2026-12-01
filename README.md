@@ -27,16 +27,17 @@ The selected [stacked serif wordmark](docs/brand/README.md) is shared by the ada
 - Undo reverses your last swipe, including its schedule and daily count.
 - Verb cards have a Conjugate control at the top: présent, passé composé, imparfait, futur simple, conditionnel and subjonctif. French verbs have no grammatical gender. Nouns show gender; adjectives include feminine-form notes where useful.
 - Search both languages, choose English → French practice, and check your daily activity and vocabulary progress.
+- Choose **Practice level → A1, A2, B1, B2, C1 or C2**, or **All levels**, in Study, Words or Settings. The choice is saved on the phone and filters every study mode and the word library. Cards show their level. Progress remains shared across levels; the Progress tab shows overall totals.
 - The home filters have distinct scopes: Daily mix includes due reviews and unseen words; Learning includes missed or assisted/slow recalls; All words includes the full vocabulary even when its reviews are scheduled for later. Each filter shows its scope and queue count. A single word opened from the library is marked Selected word; tapping All words returns to the complete deck. Selecting an active full-deck filter preserves the current card; a completed All words session offers Start all words again.
 - Choose system, light or dark appearance, gentler motion, a daily goal, haptics, and optional rating buttons. TalkBack also exposes review actions and displays buttons.
 
-The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. There are no claimed official CEFR levels. Grammar and examples can still benefit from native-speaker review. Corrections are welcome.
+The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. Its initial difficulty estimates cover **71 A1 and 9 A2 entries**. B1–C2 are selectable and show a clear empty state until reviewed content is added. Level labels are editorial estimates for the particular meaning and example, rather than official CEFR word certifications or a proficiency assessment. See [word-level guidance](docs/word-levels.md). Grammar, examples and difficulty assignments can benefit from language review. Corrections are welcome.
 
 ## Suggest new words
 
 Use the [quick word suggestion form](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) for one or several `English | French` pairs. Only the list is required; maintainers add and verify grammar, examples and conjugations. Use the [detailed entry form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml) if you already have those details. These GitHub forms require an account and repository access; issues become public if the repository is public. Suggestions are reviewed before they enter the deck.
 
-The app does not yet have an account-free receiving channel. A public form, prefilled email draft or Android share flow can provide one once its destination is configured. See [the contribution guide](CONTRIBUTING.md) for the differences and the complete published-word format.
+Contribution intake currently uses GitHub issue forms only. Direct suggestions from the app are deferred. See [the contribution guide](CONTRIBUTING.md) for the complete published-word format, including the suggested level.
 
 ## Practise on your home screen
 
@@ -51,6 +52,7 @@ The widget starts at **4 × 2 cells**, about half the area of its original 4 × 
 - Reviews and daily activity are shared with the app and saved together with the card position. The widget works offline and resumes after process death or reboot. New decks prioritise due reviews and unseen words, avoiding the previous fifteen where the vocabulary allows.
 - The launcher cannot measure attention time: Know it on a word is an explicit self-rating. A sentence provides context, so a correct sentence answer keeps the underlying word in Learning. There are no timed-recall penalties in the widget.
 - System/light/dark appearance and practice direction follow app preferences. The current deck keeps its direction until the next deck, so an active question never flips languages unexpectedly. Resizing preserves progress.
+- The widget uses the selected practice level. Changing level explicitly starts a fresh matching deck and keeps all completed reviews. A level with fewer than fifteen words produces a smaller deck; an empty level offers an Open app action. The one-hour break starts after the last card, even for a smaller deck.
 
 Each placed widget has its own deck. Review data is shared across placements; undo never replaces a newer review from the app or another widget. No exact-alarm permission, account or network request is needed for practice.
 
@@ -69,7 +71,7 @@ python3 scripts/generate_brand_assets.py --check
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, recall timing, deck and backup validation, real Compose reveal/swipe/undo interactions, conjugations, dark mode, the widget's fifteen-card limit, cooldown, manual refresh, stale taps, undo and concurrent progress transactions. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
+The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, level filtering and backup compatibility, recall timing, deck validation, real Compose reveal/swipe/undo interactions, conjugations, dark mode, the widget's fifteen-card limit, cooldown, manual refresh, stale taps, undo and concurrent progress transactions. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
 
 Every push to `main` runs these checks in GitHub Actions and uploads test reports, screenshots, and a **development APK**. Development builds use `com.aarsht7.motamot.dev` and are separate from release installations. Their automatically generated debug keys are not a stable public update channel.
 
@@ -85,7 +87,7 @@ For this account-free distribution design, the repository must be public: the ap
 | Words | `content/deck.json` on `main` | Settings → Update words validates and atomically caches a newer deck version. No APK rebuild is required. |
 | Learning progress | Private app storage | Atomic local saves. Export/restore JSON backups through Android's file picker. |
 
-Words are fetched only on request, over HTTPS, without an API token. Missing network, malformed decks, oversized files and unsupported schemas leave the offline deck available. Stable IDs preserve schedules when content changes. Public distribution does **not** make personal progress public. Accounts and cross-device sync are a future, separate service.
+Words are fetched only on request, over HTTPS, without an API token. Missing network, malformed decks, oversized files and unsupported schemas leave the offline deck available. Stable IDs preserve schedules when content changes. Public distribution does **not** make personal progress public. The app has no signup or cross-device sync; export and restore backups to move progress.
 
 ### Publish a release
 

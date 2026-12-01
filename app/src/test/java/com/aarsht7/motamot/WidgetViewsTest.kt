@@ -89,6 +89,21 @@ class WidgetViewsTest {
         assertNotEquals(intent, WidgetViews.action(context, 7, WidgetAction.KNOWN, session))
     }
 
+    @Test fun `level metadata and empty levels fit the compact widget`() {
+        val noun = session.copy(cards = listOf(card.copy(kind = "noun", gender = "f", level = CefrLevel.A1)))
+        val view = render(noun, compact = true)
+        measure(view, 220, 160)
+        assertFits(view)
+        assertEquals("n. f · A1", view.findViewById<TextView>(R.id.widget_type).text.toString())
+        assertEquals("French · Noun · feminine · A1", view.findViewById<View>(R.id.widget_type).contentDescription.toString())
+        val empty = render(session.copy(cards = emptyList(), level = CefrLevel.C2), compact = true)
+        measure(empty, 220, 160)
+        assertFits(empty)
+        assertEquals("No C2 words yet.", empty.findViewById<TextView>(R.id.widget_prompt).text.toString())
+        assertEquals(View.GONE, empty.findViewById<View>(R.id.widget_ratings).visibility)
+        assertEquals("Open Mot à Mot", empty.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
+    }
+
     @Test fun `half-height cards fit questions answers sentences undo and completion in both themes`() {
         val undo = WidgetUndo(session.cards[0].wordId, "widget-event", null, "2026-12-01")
         val active = session.copy(position = 1, undo = undo)

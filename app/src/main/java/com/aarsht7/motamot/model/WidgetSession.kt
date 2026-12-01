@@ -11,7 +11,7 @@ data class WidgetTime(val wallMs: Long, val elapsedMs: Long, val bootCount: Int)
 data class WidgetCard(
     val wordId: String, val french: String, val english: String,
     val example: String, val exampleEnglish: String,
-    val kind: String, val gender: String? = null, val sentence: Boolean = false,
+    val kind: String, val gender: String? = null, val sentence: Boolean = false, val level: CefrLevel? = null,
 ) {
     fun prompt(reverse: Boolean): String = when {
         sentence && reverse -> exampleEnglish
@@ -35,8 +35,10 @@ data class WidgetSession(
     val nextOffset: Int = 0,
     val finishedAt: WidgetTime? = null,
     val undo: WidgetUndo? = null,
+    val level: CefrLevel? = null,
 ) {
-    val complete: Boolean get() = position == cards.size
+    val empty: Boolean get() = cards.isEmpty()
+    val complete: Boolean get() = !empty && position == cards.size
     val current: WidgetCard? get() = cards.getOrNull(position)
 
     fun remaining(time: WidgetTime): Long {
@@ -49,9 +51,11 @@ data class WidgetSession(
 
     fun validated(): WidgetSession = apply {
         require(id.matches(Regex("[a-zA-Z0-9-]{1,80}")))
-        require(cards.size in 1..15 && cards.map { it.wordId }.distinct().size == cards.size)
+        require(cards.size in 0..15 && cards.map { it.wordId }.distinct().size == cards.size)
         require(position in 0..cards.size && nextOffset in 0..5000)
         require((finishedAt != null) == complete && (!complete || !revealed))
+        require(!empty || (!revealed && undo == null))
+        require(level == null || cards.all { it.level == level })
         cards.forEach {
             require(it.wordId.matches(Regex("[a-z0-9-]{1,80}")))
             require(listOf(it.french, it.english, it.example, it.exampleEnglish).all { text -> text.isNotBlank() && text.length <= 500 })
@@ -76,10 +80,11 @@ object WidgetSessionEngine {
     const val COOLDOWN_MS = 60 * 60 * 1000L
 
     fun newSession(words: List<Word>, reviews: Map<String, Review>, previous: WidgetSession?,
-                   reverse: Boolean, now: Long): WidgetSession {
-        require(words.isNotEmpty())
-        val start = (previous?.nextOffset ?: 0) % words.size
-        val rotated = words.drop(start) + words.take(start)
+                   reverse: Boolean, now: Long, level: CefrLevel? = null): WidgetSession {
+        val matching = words.filter { it.matchesLevel(level) }
+        if (matching.isEmpty()) return WidgetSession(UUID.randomUUID().toString(), emptyList(), reverse = reverse, level = level)
+        val start = (previous?.nextOffset ?: 0) % matching.size
+        val rotated = matching.drop(start) + matching.take(start)
         val previousIds = previous?.cards?.map { it.wordId }?.toSet().orEmpty()
         val chosen = rotated.sortedWith(compareBy<Word> { if (it.id in previousIds) 1 else 0 }
             .thenBy {
@@ -93,8 +98,8 @@ object WidgetSessionEngine {
             }.thenBy { reviews[it.id]?.dueAt ?: 0 }).take(DECK_SIZE)
         return WidgetSession(UUID.randomUUID().toString(), chosen.mapIndexed { index, word ->
             WidgetCard(word.id, word.french, word.english, word.example, word.exampleEnglish, word.kind, word.gender,
-                sentence = index % 3 == 2)
-        }, reverse = reverse, nextOffset = (words.indexOfFirst { it.id == chosen.last().id } + 1) % words.size)
+                sentence = index % 3 == 2, level = word.level)
+        }, reverse = reverse, nextOffset = (matching.indexOfFirst { it.id == chosen.last().id } + 1) % matching.size, level = level)
     }
 
     /** A single reduction is committed with the review, daily count and card cursor in one atomic write. */
@@ -103,22 +108,27 @@ object WidgetSessionEngine {
               expectedRevealed: Boolean = false): LearningData {
         require(widgetId > 0)
         val old = data.widgetSessions[widgetId]
+        val level = data.preferences.practiceLevel
+        fun fresh(previous: WidgetSession?) = newSession(words, data.reviews, previous, data.preferences.reverse, time.wallMs, level)
         if (old == null) {
             if (data.widgetSessions.size >= 16) return data
             return data.copy(widgetSessions = data.widgetSessions +
-                (widgetId to newSession(words, data.reviews, null, data.preferences.reverse, time.wallMs)))
+                (widgetId to fresh(null)))
         }
+        // An explicit level change starts a matching deck. Old card intents cannot rate its first card.
+        if (old.level != level || (old.empty && words.any { it.matchesLevel(level) }))
+            return data.copy(widgetSessions = data.widgetSessions + (widgetId to fresh(null)))
         if (action == WidgetAction.RENDER) {
             return if (old.complete && old.remaining(time) == 0L)
                 data.copy(widgetSessions = data.widgetSessions +
-                    (widgetId to newSession(words, data.reviews, old, data.preferences.reverse, time.wallMs))) else data
+                    (widgetId to fresh(old))) else data
         }
         // PendingIntents from an old face/card cannot double-rate or skip the following card.
         if (old.id != expectedSession || old.position != expectedPosition || old.revealed != expectedRevealed) return data
         fun withSession(session: WidgetSession) = data.copy(widgetSessions = data.widgetSessions + (widgetId to session))
         when (action) {
-            WidgetAction.REFRESH -> return if (old.complete) withSession(newSession(words, data.reviews, old, data.preferences.reverse, time.wallMs)) else data
-            WidgetAction.REVEAL -> return if (!old.complete) withSession(old.copy(revealed = !old.revealed)) else data
+            WidgetAction.REFRESH -> return if (old.complete || old.empty) withSession(fresh(old)) else data
+            WidgetAction.REVEAL -> return if (!old.complete && !old.empty) withSession(old.copy(revealed = !old.revealed)) else data
             WidgetAction.UNDO -> {
                 val undo = old.undo ?: return data
                 if (data.reviews[undo.wordId]?.lastEventId != undo.eventId) return withSession(old.copy(undo = null))

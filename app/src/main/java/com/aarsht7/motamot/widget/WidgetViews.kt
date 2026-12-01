@@ -36,7 +36,7 @@ object WidgetViews {
         val dark = isDark(context, data.preferences.theme)
         return baseViews(context, dark, compact).apply {
             val number = if (session.complete) session.cards.size else session.position + 1
-            setTextViewText(R.id.widget_progress, context.getString(R.string.widget_progress, number, session.cards.size))
+            setTextViewText(R.id.widget_progress, if (session.empty) "" else context.getString(R.string.widget_progress, number, session.cards.size))
             val undo = session.undo
             val canUndo = undo != null && data.reviews[undo.wordId]?.lastEventId == undo.eventId
             setViewVisibility(R.id.widget_undo, if (canUndo) View.VISIBLE else View.GONE)
@@ -44,11 +44,25 @@ object WidgetViews {
             val open = Intent(context, MainActivity::class.java)
                 .setData(Uri.parse("motamot://widget/$id/open"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            setOnClickPendingIntent(R.id.widget_brand, PendingIntent.getActivity(context, id, open,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            val openApp = PendingIntent.getActivity(context, id, open,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            setOnClickPendingIntent(R.id.widget_brand, openApp)
             setContentDescription(R.id.widget_brand, context.getString(R.string.widget_open_app))
 
-            if (session.complete) {
+            if (session.empty) {
+                val level = session.level?.name ?: context.getString(R.string.widget_all_levels)
+                setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_no_level_words, level))
+                setContentDescription(R.id.widget_prompt, context.getString(R.string.widget_no_level_words, level))
+                setTextViewText(R.id.widget_type, level)
+                setContentDescription(R.id.widget_type, level)
+                setTextViewText(R.id.widget_hint, context.getString(R.string.widget_choose_level_hint))
+                setViewVisibility(R.id.widget_ratings, View.GONE)
+                setViewVisibility(R.id.widget_reveal, View.VISIBLE)
+                setImageViewResource(R.id.widget_reveal, if (dark) R.drawable.widget_icon_open_dark else R.drawable.widget_icon_open_light)
+                setContentDescription(R.id.widget_reveal, context.getString(R.string.widget_open_app))
+                setOnClickPendingIntent(R.id.widget_reveal, openApp)
+                setOnClickPendingIntent(R.id.widget_prompt, openApp)
+            } else if (session.complete) {
                 setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_complete))
                 setTextViewTextSize(R.id.widget_prompt, TypedValue.COMPLEX_UNIT_SP, 28f)
                 val at = Date(time.wallMs + session.remaining(time))
@@ -79,8 +93,11 @@ object WidgetViews {
                     card.kind == "noun" -> context.getString(R.string.widget_noun_both)
                     else -> card.kind.replaceFirstChar(Char::titlecase)
                 }
-                val metadata = context.getString(R.string.widget_card_type, language, kind)
-                setTextViewText(R.id.widget_type, if (compact) kind else metadata)
+                val levelLabel = card.level?.let { " · ${it.name}" }.orEmpty()
+                val metadata = context.getString(R.string.widget_card_type, language, kind) + levelLabel
+                val compactKind = if (card.level != null && !card.sentence && card.kind == "noun")
+                    when (card.gender) { "m" -> "n. m"; "f" -> "n. f"; else -> "n. m/f" } else kind
+                setTextViewText(R.id.widget_type, if (compact) compactKind + levelLabel else metadata)
                 setContentDescription(R.id.widget_type, metadata)
                 setTextViewText(R.id.widget_hint, context.getString(if (session.revealed) R.string.widget_answer_hint else R.string.widget_recall_hint))
                 setViewVisibility(R.id.widget_ratings, if (session.revealed) View.VISIBLE else View.GONE)

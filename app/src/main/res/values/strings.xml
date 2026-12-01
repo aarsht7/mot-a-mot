@@ -30,6 +30,9 @@
     <string name="widget_next_at">Next deck after %1$s</string>
     <string name="widget_next_at_compact">Next · %1$s</string>
     <string name="widget_practice">Practice</string>
+    <string name="widget_all_levels">All levels</string>
+    <string name="widget_no_level_words">No %1$s words yet.</string>
+    <string name="widget_choose_level_hint">Choose another level or update words in the app.</string>
     <string name="widget_new_now">New deck now</string>
     <string name="widget_error">Could not load cards.</string>
     <string name="widget_error_hint">Your saved progress is kept. Tap Retry.</string>

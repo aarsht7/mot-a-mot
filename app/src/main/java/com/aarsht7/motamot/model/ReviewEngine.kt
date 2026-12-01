@@ -21,10 +21,11 @@ object ReviewEngine {
         return Review(state, successes, now + delay, (previous.reviews + 1).coerceAtMost(1000000))
     }
 
-    fun queue(words: List<Word>, reviews: Map<String, Review>, mode: StudyMode, now: Long): List<String> =
+    fun queue(words: List<Word>, reviews: Map<String, Review>, mode: StudyMode, now: Long,
+              level: CefrLevel? = null): List<String> =
         words.filter { word ->
             val r = reviews[word.id] ?: Review()
-            when (mode) {
+            word.matchesLevel(level) && when (mode) {
                 StudyMode.DAILY -> r.dueAt <= now
                 StudyMode.LEARNING -> r.knowledge in setOf(Knowledge.AGAIN, Knowledge.LEARNING)
                 StudyMode.ALL -> true

@@ -12,32 +12,22 @@ to choose | choisir
 See you tomorrow! | À demain !
 ```
 
-Only the list is required. Topic, context and reference links are optional. If a translation is uncertain, mention that in the notes. Include a noun's article if you know it. A small topical batch is easiest to review. Search existing words and issues when convenient; maintainers also check duplicates.
+Only the list is required. Topic, context, suggested A1–C2 level and reference links are optional. For a mixed batch, add any level suggestions beside the individual pairs. If a translation is uncertain, mention that in the notes. Include a noun's article if you know it. A small topical batch is easiest to review. Search existing words and issues when convenient; maintainers also check duplicates.
 
-For a single entry with grammar and examples, use [Suggest a word with details](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml). The form asks for French, English, word type, topic, noun gender or Not a noun, and a translated example. It also offers fields for conjugations, usage notes, references and a suggested ID. You may leave uncertain verb forms for maintainers to complete.
+For a single entry with grammar and examples, use [Suggest a word with details](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml). The form asks for French, English, word type, topic, noun gender or Not a noun, and a translated example. It also offers fields for practice level, conjugations, usage notes, references and a suggested ID. You may leave uncertain levels and verb forms for maintainers to complete.
 
 Both GitHub routes require a GitHub account and access to this repository. For a private repository, only people with access can use its issue forms; for a public repository, issue contents are public. Suggestions are proposals: submitting an issue does not change the app's deck.
 
 ## Without a GitHub account
 
-An account-free receiving channel has not been configured yet. The Android app currently does not submit vocabulary suggestions. Possible additions are:
-
-| Route | What the contributor does | What the project must configure |
-| --- | --- | --- |
-| Draft and share | Writes pairs in the app, then chooses a destination in Android's sharing menu. | A draft/share feature; contributors still choose a recipient or destination. |
-| Email | Opens a prefilled draft to the project and taps Send in their email app. | A receiving email address and an app link. Contributors need a configured email app. |
-| Public form | Opens a form and submits pairs into a central response inbox. | A published form URL that accepts responses without sign-in, plus an app link. |
-
-The recommended receiving route is a public form. It can ask for the same minimal fields as the quick issue form. Before linking it, verify in a signed-out browser that responses do not require an account. For Google Forms, publish to Anyone with the link, keep sign-in restrictions and Limit to 1 response off, and avoid verified-email collection and file uploads if account-free submissions are required. Do not expose response summaries publicly. See [Google's responder settings](https://support.google.com/docs/answer/2839588).
-
-Forms and email provide contribution intake, rather than automatic word publication. Maintainers still review entries and update the public deck. No Firebase or Supabase integration is required for these routes. A fully native form that submits directly to GitHub without contributor accounts would require a backend relay with server-side credentials; a GitHub token must never be embedded in the APK.
+GitHub issue forms are the only contribution route for now. Account-free suggestions from the app are deferred. Practising, downloading words and storing progress in Mot à Mot do not require an account.
 
 ## Maintainer review and publication
 
 1. Check whether the word and intended meaning already exist in `content/deck.json`. Avoid duplicate entries; keep existing IDs stable. Never reuse an ID for an unrelated meaning.
 2. Verify the French, English sense, spelling and accents. The deck language is `fr-FR`; record useful regional or register differences in `note`.
 3. Add the word type and topic. For nouns, verify the article and gender. For adjectives, add feminine-form or agreement notes where helpful. Do not assign grammatical gender to verbs.
-4. Write a short, natural French example and a faithful English translation. Use original examples or material whose reuse is permitted, and retain relevant attribution.
+4. Write a short, natural French example and a faithful English translation. Use original examples or material whose reuse is permitted, and retain relevant attribution. Assign an editorial A1–C2 level to this meaning and example using the [word-level guidance](docs/word-levels.md); do not label it as officially certified.
 5. For a verb, complete and check all six tenses and all six subject forms. An incomplete suggestion can remain open until it is ready.
 6. Add the completed entry in a pull request, increment the deck's `version`, and run `python3 scripts/validate_deck.py`. The validator checks structure, not the truth of a translation; language review is still required.
 7. Merge the reviewed change to `main` and link the change from the original suggestion. Users fetch the new content through **Settings → Update words**. A vocabulary-only change does not require a new APK.
@@ -52,6 +42,7 @@ Contributors using the quick form do not need to supply this structure. It is th
 | `french` | Required nonblank display text, at most 500 characters. Include the article for nouns and the infinitive for verbs. |
 | `english` | Required nonblank translation for this sense, at most 500 characters. |
 | `kind` | Exactly `noun`, `verb`, `adjective`, `adverb` or `phrase`. |
+| `level` | Required for published entries: exactly `A1`, `A2`, `B1`, `B2`, `C1` or `C2`. An editorial difficulty estimate for this meaning and example. |
 | `gender` | For nouns, exactly `m`, `f` or `m/f`. Omit or set to `null` for other word types. |
 | `topic` | Required nonblank topic, at most 500 characters. |
 | `example` | Required nonblank French example, at most 500 characters. |
@@ -69,6 +60,7 @@ Example noun entry:
   "french": "un parapluie",
   "english": "an umbrella",
   "kind": "noun",
+  "level": "A2",
   "gender": "m",
   "topic": "Everyday objects",
   "example": "Je prends un parapluie parce qu’il pleut.",

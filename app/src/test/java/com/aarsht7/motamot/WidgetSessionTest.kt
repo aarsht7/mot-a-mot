@@ -7,6 +7,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WidgetSessionTest {
+    @Test fun `level changes replace the deck without losing ratings and ignore old taps`() {
+        val scoped = words.mapIndexed { index, word -> word.copy(level = if (index % 2 == 0) CefrLevel.A1 else CefrLevel.C2) }
+        var data = LearningData(preferences = Preferences(practiceLevel = CefrLevel.A1))
+        fun apply(action: WidgetAction, expected: WidgetSession? = data.widgetSessions[7]): LearningData =
+            WidgetSessionEngine.apply(data, scoped, 7, action, now, day, expected?.id.orEmpty(),
+                expected?.position ?: -1, expected?.revealed ?: false).validated()
+        data = apply(WidgetAction.RENDER)
+        assertEquals(15, data.widgetSessions.getValue(7).cards.size)
+        assertTrue(data.widgetSessions.getValue(7).cards.all { it.level == CefrLevel.A1 })
+        data = apply(WidgetAction.REVEAL)
+        val old = data.widgetSessions.getValue(7)
+        data = apply(WidgetAction.KNOWN)
+        val reviewed = data.reviews
+        data = data.copy(preferences = data.preferences.copy(practiceLevel = CefrLevel.C2))
+        data = apply(WidgetAction.KNOWN, old)
+        val fresh = data.widgetSessions.getValue(7)
+        assertNotEquals(old.id, fresh.id)
+        assertEquals(0, fresh.position)
+        assertTrue(fresh.cards.all { it.level == CefrLevel.C2 })
+        assertEquals(reviewed, data.reviews)
+        assertEquals(1, data.dailyCounts[day])
+        data = apply(WidgetAction.KNOWN, old)
+        assertEquals(0, data.widgetSessions.getValue(7).position)
+        assertEquals(1, data.dailyCounts[day])
+    }
+
+    @Test fun `an empty level stays idle and starts when matching content arrives`() {
+        val beginner = words.map { it.copy(level = CefrLevel.A1) }
+        var data = LearningData(preferences = Preferences(practiceLevel = CefrLevel.C2))
+        data = WidgetSessionEngine.apply(data, beginner, 7, WidgetAction.RENDER, now, day).validated()
+        assertTrue(data.widgetSessions.getValue(7).empty)
+        assertFalse(data.widgetSessions.getValue(7).complete)
+        assertNull(data.widgetSessions.getValue(7).finishedAt)
+        val incoming = beginner + words.first().copy(id = "advanced", level = CefrLevel.C2)
+        data = WidgetSessionEngine.apply(data, incoming, 7, WidgetAction.RENDER, now, day).validated()
+        assertEquals(listOf("advanced"), data.widgetSessions.getValue(7).cards.map { it.wordId })
+        assertTrue(data.reviews.isEmpty())
+    }
     private val words = (0 until 80).map { Word("word-$it", "mot $it", "word $it", "phrase",
         topic = "Test", example = "Une phrase $it.", exampleEnglish = "A sentence $it.") }
     private val day = "2026-12-01"

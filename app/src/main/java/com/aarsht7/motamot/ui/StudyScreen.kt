@@ -26,18 +26,20 @@ import com.aarsht7.motamot.model.*
 @Composable
 fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> Unit,
                 onRate: (Boolean, Long?) -> Unit, onRecallTime: () -> Long, onUndo: () -> Unit, onConjugate: () -> Unit,
-                onListen: () -> Unit, onRefresh: () -> Unit) {
+                onListen: () -> Unit, onRefresh: () -> Unit, onLevel: (CefrLevel?) -> Unit) {
     val context = LocalContext.current
     val spokenControls = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).isTouchExplorationEnabled
     val scroll = rememberScrollState()
-    LaunchedEffect(state.mode, state.singleWordPractice) { scroll.scrollTo(0) }
+    val level = state.data.preferences.practiceLevel
+    val available = state.deck?.words.orEmpty().filter { it.matchesLevel(level) }
+    LaunchedEffect(state.mode, state.singleWordPractice, level) { scroll.scrollTo(0) }
     val description = if (state.singleWordPractice) "Practising a selected word. Choose a mix to explore the deck." else when (state.mode) {
         StudyMode.DAILY -> "Due reviews and words you haven't studied yet."
         StudyMode.LEARNING -> "Another look at the words you're practising."
         StudyMode.ALL -> "Every word, including reviews scheduled for later."
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cardHeight = (maxHeight - 337.dp).coerceIn(340.dp, 430.dp) * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val cardHeight = (maxHeight - 391.dp).coerceIn(320.dp, 430.dp) * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.fillMaxWidth()) { PageTitle("One word closer.", description) }
@@ -51,7 +53,9 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                         label = { Text(mode.title, style = MaterialTheme.typography.labelLarge) })
                 }
             }
-            Spacer(Modifier.height(17.dp))
+            Spacer(Modifier.height(6.dp))
+            LevelSelector(state.deck?.words.orEmpty(), level, onLevel)
+            Spacer(Modifier.height(11.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 StatusPill(state.current?.let { state.data.reviews[it.id]?.knowledge } ?: Knowledge.NEW)
                 Text("${state.today} / ${state.data.preferences.goal} today", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -93,19 +97,26 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             } else {
                 Box(Modifier.fillMaxWidth().heightIn(min = cardHeight), contentAlignment = Alignment.Center) {
                     EmptyState(when {
+                        available.isEmpty() -> "No ${level?.name ?: "rated"} words yet."
                         state.singleWordPractice -> "Word reviewed."
                         state.mode == StudyMode.ALL -> "All words reviewed."
                         state.sessionCount > 0 -> "A little further along."
                         else -> "You're all caught up."
-                    }, if (state.singleWordPractice) "Choose All words to keep practising the full deck." else when (state.mode) {
+                    }, if (available.isEmpty()) "Choose another level or update your word deck. Your progress is kept."
+                    else if (state.singleWordPractice) "Choose All words to keep practising the full deck." else when (state.mode) {
                         StudyMode.ALL -> "You've reached the end of the full deck. Start again whenever you like."
                         StudyMode.LEARNING -> "Words you miss or recall slowly will appear here."
                         StudyMode.DAILY -> "Your next reviews will appear when they're due. Explore the full deck with All words."
                     }, when {
+                        available.isEmpty() -> "Show all levels"
                         state.singleWordPractice -> "Explore all words"
                         state.mode == StudyMode.ALL -> "Start all words again"
                         else -> "Check for due words"
-                    }, if (state.singleWordPractice) ({ onMode(StudyMode.ALL) }) else onRefresh)
+                    }, when {
+                        available.isEmpty() -> ({ onLevel(null) })
+                        state.singleWordPractice -> ({ onMode(StudyMode.ALL) })
+                        else -> onRefresh
+                    })
                 }
                 if(state.canUndo) TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("Undo last swipe") }
             }

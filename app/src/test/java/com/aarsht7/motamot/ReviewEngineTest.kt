@@ -55,4 +55,17 @@ class ReviewEngineTest {
         assertFalse(isNewer("0.0.9", "0.1.0"))
     }
     private fun word(id: String) = Word(id, id, id, "phrase", topic = "Test", example = "Test", exampleEnglish = "Test")
+
+    @Test fun `level composes with due learning and all word scopes`() {
+        val words = listOf(word("beginner").copy(level = CefrLevel.A1),
+            word("advanced-due").copy(level = CefrLevel.C1), word("advanced-later").copy(level = CefrLevel.C1), word("unrated"))
+        val reviews = mapOf("advanced-due" to Review(Knowledge.AGAIN, dueAt = now),
+            "advanced-later" to Review(Knowledge.LEARNING, dueAt = now + 86_400_000))
+        assertEquals(listOf("beginner"), ReviewEngine.queue(words, reviews, StudyMode.ALL, now, CefrLevel.A1))
+        assertEquals(listOf("advanced-due"), ReviewEngine.queue(words, reviews, StudyMode.DAILY, now, CefrLevel.C1))
+        assertEquals(setOf("advanced-due", "advanced-later"), ReviewEngine.queue(words, reviews, StudyMode.LEARNING, now, CefrLevel.C1).toSet())
+        assertEquals(2, ReviewEngine.queue(words, reviews, StudyMode.ALL, now, CefrLevel.C1).size)
+        assertTrue(ReviewEngine.queue(words, reviews, StudyMode.ALL, now, CefrLevel.C2).isEmpty())
+        assertEquals(4, ReviewEngine.queue(words, reviews, StudyMode.ALL, now).size)
+    }
 }

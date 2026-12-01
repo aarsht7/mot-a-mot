@@ -38,6 +38,21 @@ body:
       placeholder: I mean a financial bank, rather than a riverbank.
     validations:
       required: false
+  - type: dropdown
+    id: suggested-level
+    attributes:
+      label: Suggested practice level
+      description: Optional. Choose a level if it fits the batch; for mixed batches, add levels beside individual pairs. Maintainers review the difficulty of each meaning and example.
+      options:
+        - Not sure / mixed levels
+        - A1
+        - A2
+        - B1
+        - B2
+        - C1
+        - C2
+    validations:
+      required: false
   - type: textarea
     id: sources
     attributes:

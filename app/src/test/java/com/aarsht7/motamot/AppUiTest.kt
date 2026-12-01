@@ -12,6 +12,8 @@ import com.aarsht7.motamot.model.ThemeMode
 import com.aarsht7.motamot.model.Review
 import com.aarsht7.motamot.model.Knowledge
 import com.aarsht7.motamot.model.StudyMode
+import com.aarsht7.motamot.model.CefrLevel
+import com.aarsht7.motamot.model.matchesLevel
 import kotlinx.serialization.encodeToString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -130,6 +132,49 @@ class AppUiTest {
         ui.onNodeWithContentDescription("Undo last swipe").performClick()
         ui.onNodeWithText("apprendre").assertIsDisplayed()
         ui.onNodeWithTag("rate-known").assertContentDescriptionEquals("I know it")
+    }
+
+    @Test fun levelSelectionFiltersPracticeAndLibraryAndKeepsProgress() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val words = requireNotNull(model.state.value.deck).words
+        val saved = Review(Knowledge.KNOWN, successes = 2, reviews = 2, dueAt = Long.MAX_VALUE)
+        ui.runOnIdle {
+            model.importBackup(codec.encodeToString(LearningData(welcomed = true,
+                reviews = mapOf(words.first().id to saved), preferences = Preferences(theme = ThemeMode.LIGHT))))
+            model.clearNotice()
+        }
+        ui.onNodeWithTag("study-mode-all").performClick()
+        ui.onNodeWithTag("practice-level-picker").performClick()
+        capture("practice-levels")
+        ui.onNodeWithTag("practice-level-A2").performScrollTo().performClick()
+        ui.runOnIdle {
+            org.junit.Assert.assertEquals(CefrLevel.A2, model.state.value.data.preferences.practiceLevel)
+            org.junit.Assert.assertEquals(words.filter { it.matchesLevel(CefrLevel.A2) }.map { it.id }.toSet(),
+                model.state.value.queue.toSet())
+            org.junit.Assert.assertEquals(saved, model.state.value.data.reviews[words.first().id])
+            val backup = codec.decodeFromString<LearningData>(model.export())
+            org.junit.Assert.assertEquals(CefrLevel.A2, backup.preferences.practiceLevel)
+        }
+        capture("study-a2")
+        ui.onNodeWithText("Words", useUnmergedTree = true).performClick()
+        val count = words.count { it.matchesLevel(CefrLevel.A2) }
+        ui.onNodeWithText("$count words", ignoreCase = true).assertIsDisplayed()
+        ui.onNodeWithTag("practice-level-picker").assertTextContains("A2")
+        ui.onNodeWithTag("practice-level-picker").performClick()
+        ui.onNodeWithTag("practice-level-C2").performScrollTo().performClick()
+        ui.onNodeWithText("Study", useUnmergedTree = true).performClick()
+        if (words.none { it.matchesLevel(CefrLevel.C2) }) {
+            ui.onNodeWithText("No C2 words yet.").assertIsDisplayed()
+            ui.onNodeWithText("Show all levels").performScrollTo().performClick()
+        } else {
+            ui.onNodeWithTag("practice-level-picker").performClick()
+            ui.onNodeWithTag("practice-level-all").performScrollTo().performClick()
+        }
+        ui.runOnIdle {
+            org.junit.Assert.assertNull(model.state.value.data.preferences.practiceLevel)
+            org.junit.Assert.assertEquals(words.map { it.id }.toSet(), model.state.value.queue.toSet())
+            org.junit.Assert.assertEquals(saved, model.state.value.data.reviews[words.first().id])
+        }
     }
 
     private fun capture(name: String) {

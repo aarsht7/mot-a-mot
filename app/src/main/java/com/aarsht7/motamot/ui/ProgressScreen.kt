@@ -27,7 +27,7 @@ fun ProgressScreen(state: StudyState) {
     val today = LocalDate.now()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        PageTitle("Look how far.", "Small moments. Lasting progress.")
+        PageTitle("Look how far.", "Your progress across all levels.")
         Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.primaryContainer) {
             Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow("Today's practice", color = MaterialTheme.colorScheme.onPrimaryContainer)

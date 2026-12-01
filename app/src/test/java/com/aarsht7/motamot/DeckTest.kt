@@ -11,10 +11,23 @@ class DeckTest {
     @Test fun `bundled cards satisfy the on device contract`() {
         val deck = bundled()
         assertTrue(deck.words.isNotEmpty())
+        assertTrue(deck.words.all { it.level != null })
         assertTrue(deck.words.any { it.kind == "verb" })
         assertTrue(deck.words.filter { it.kind == "verb" }.all { it.gender == null && it.conjugations.size == 6 })
         assertEquals("f", deck.words.first { it.id == "eau" }.gender)
         assertEquals("apprenons", deck.words.first { it.id == "apprendre" }.conjugations["Présent"]?.get(3))
+    }
+
+    @Test fun `old decks and backups remain readable without level fields`() {
+        val oldWord = """{"id":"legacy","french":"bonjour","english":"hello","kind":"phrase","topic":"Greetings","example":"Bonjour !","exampleEnglish":"Hello!"}"""
+        val word = codec.decodeFromString<Word>(oldWord)
+        assertNull(word.level)
+        assertTrue(word.matchesLevel(null))
+        assertFalse(word.matchesLevel(CefrLevel.A1))
+        assertNull(codec.decodeFromString<LearningData>("""{"schemaVersion":1}""").validated().preferences.practiceLevel)
+        assertThrows(kotlinx.serialization.SerializationException::class.java) {
+            codec.decodeFromString<Word>(oldWord.dropLast(1) + """, "level":"B3"}""")
+        }
     }
     @Test fun `invalid downloaded decks never replace offline data`() {
         val deck = bundled()
