@@ -1,10 +1,13 @@
 package com.aarsht7.motamot
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
+import android.graphics.Canvas
+import android.view.inspector.WindowInspector
+import androidx.lifecycle.ViewModelProvider
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +20,18 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppUiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Before fun freshProgress() {
+        ui.waitUntil(15000) {
+            ui.onAllNodesWithText("A small daily ritual.").fetchSemanticsNodes().isNotEmpty() ||
+                ui.onAllNodesWithText("One word closer.").fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.runOnIdle {
+            ui.activity.deleteFile("learning-v1.json")
+            ui.activity.deleteFile("learning-v1.json.bak")
+            ViewModelProvider(ui.activity)[StudyViewModel::class.java].load()
+        }
+    }
 
     private fun start() {
         try {
@@ -61,6 +76,13 @@ class AppUiTest {
     private fun capture(name: String) {
         ui.waitForIdle()
         val file = File("build/screenshots/$name.png").apply { parentFile?.mkdirs() }
-        file.outputStream().use { ui.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        ui.runOnIdle {
+            val root = WindowInspector.getGlobalWindowViews().lastOrNull { it.width > 0 && it.height > 0 }
+                ?: ui.activity.window.decorView
+            val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(bitmap))
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+        }
     }
 }
