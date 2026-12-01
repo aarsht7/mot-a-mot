@@ -2,6 +2,14 @@
 
 A quiet daily ritual for learning French, word by word. Native Kotlin and Jetpack Compose, Android 8.0 and later. Works offline, with no account, ads, analytics, Firebase, or Supabase.
 
+## Download and install
+
+[**Download the development APK**](https://github.com/aarsht7/mot-a-mot/releases/download/dev-latest/mot-a-mot-dev.apk) · [Release page](https://github.com/aarsht7/mot-a-mot/releases/tag/dev-latest)
+
+Download **mot-a-mot-dev.apk** directly to your Android phone, open it, and allow installation from your browser or file manager if Android asks. No ZIP or extraction is required. On the release page, choose the `.apk` asset; GitHub's automatic **Source code** ZIP and tar archives contain the project source.
+
+The development prerelease follows successful Android checks on `main`. It installs separately from the release app. Development signing keys can change between builds; if an update cannot be installed, export a progress backup before reinstalling and restore it afterwards. While this repository is private, downloads require a GitHub account with repository access.
+
 ## Android preview
 
 The app and home-screen widget use the [French Blue, Cream & Cappuccino design system](docs/design-system.md). These previews are rendered from the native Android views under Robolectric. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
@@ -82,7 +90,7 @@ python3 scripts/generate_brand_assets.py --check
 
 The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, level filtering and backup compatibility, recall timing, deck validation, real Compose reveal/swipe/undo interactions, conjugations, dark mode, the widget's fifteen-card limit, cooldown, manual refresh, stale taps, undo and concurrent progress transactions. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
 
-Every push to `main` runs these checks in GitHub Actions and uploads test reports, screenshots, and a **development APK**. Development builds use `com.aarsht7.motamot.dev` and are separate from release installations. Their automatically generated debug keys are not a stable public update channel.
+Every app or workflow change pushed to `main` runs these checks in GitHub Actions and uploads test reports, screenshots, and a **development APK**. After all checks pass, the APK and SHA-256 checksum are published to the rolling [`dev-latest` prerelease](https://github.com/aarsht7/mot-a-mot/releases/tag/dev-latest), providing a plain APK download. Pull requests do not publish releases. Development builds use `com.aarsht7.motamot.dev` and are separate from release installations. Their automatically generated debug keys are not a stable public update channel.
 
 ## GitHub distribution
 
@@ -103,7 +111,7 @@ Words are fetched only on request, over HTTPS, without an API token. Missing net
 1. Generate a release signing keystore privately using Android Studio's signed APK wizard or `keytool`. Back it up securely; keep the same key for every release. Never commit it.
 2. Set these GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.3.0`.
-4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes it with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published.
+4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes **mot-a-mot.apk** as a direct download with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published. Download the APK under **Assets**; the source-code archives are not needed for installation.
 
 Public sideloading requires Android's installation consent and may be subject to Android developer-verification requirements for the user's region and device. Check the [official distribution guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution) and [developer verification guidance](https://developer.android.com/developer-verification) before wider distribution.
 

@@ -58,3 +58,55 @@ jobs:
         with:
           name: mot-a-mot-development-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  development-release:
+    name: Publish development APK
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mot-a-mot-development-apk
+          path: development-apk
+      - name: Prepare the direct APK download
+        shell: bash
+        run: |
+          mkdir release-files
+          cp development-apk/app-debug.apk release-files/mot-a-mot-dev.apk
+          cd release-files
+          sha256sum mot-a-mot-dev.apk > SHA256SUMS
+      - name: Publish the development prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          RELEASE_TAG: dev-latest
+        run: |
+          cat > release-notes.md <<EOF
+          [Download the APK directly](https://github.com/$GH_REPO/releases/download/$RELEASE_TAG/mot-a-mot-dev.apk)
+
+          Download **mot-a-mot-dev.apk** to your Android phone and open it to install. No ZIP extraction is needed. The source-code archives are for developers.
+
+          This is the latest development build from a successful Android checks run on main. It installs separately from the release app.
+
+          Development signing keys can change between builds. If Android refuses an update, export your progress backup before reinstalling, then restore it afterwards.
+
+          Source commit: $SOURCE_SHA
+          EOF
+
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            # Advance only to a descendant, so an older rerun cannot replace a newer build.
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/$RELEASE_TAG" -f sha="$SOURCE_SHA" > /dev/null
+            gh release upload "$RELEASE_TAG" release-files/mot-a-mot-dev.apk release-files/SHA256SUMS --clobber
+            gh release edit "$RELEASE_TAG" --title "Mot à Mot · Development build" --notes-file release-notes.md --prerelease --latest=false
+          else
+            gh release create "$RELEASE_TAG" release-files/mot-a-mot-dev.apk release-files/SHA256SUMS --target "$SOURCE_SHA" --title "Mot à Mot · Development build" --notes-file release-notes.md --prerelease --latest=false
+          fi
+
+          printf '[Download development APK](https://github.com/%s/releases/download/%s/mot-a-mot-dev.apk)\n' "$GH_REPO" "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
