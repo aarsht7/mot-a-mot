@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="mot_window_background">@color/mot_dark_background</color>
+    <color name="mot_widget_primary">@color/mot_dark_primary</color>
+    <color name="mot_widget_on_primary">@color/mot_dark_on_primary</color>
+    <color name="mot_widget_text">@color/mot_dark_text</color>
+    <color name="mot_widget_muted">@color/mot_dark_text_secondary</color>
+    <color name="mot_widget_known">@color/mot_dark_known</color>
+    <color name="mot_widget_unknown">@color/mot_dark_unknown</color>
 </resources>

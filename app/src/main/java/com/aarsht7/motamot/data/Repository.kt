@@ -5,6 +5,8 @@ import android.util.AtomicFile
 import com.aarsht7.motamot.model.Deck
 import com.aarsht7.motamot.model.LearningData
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -38,26 +40,54 @@ data class Loaded(val deck: Deck, val data: LearningData, val notice: String? = 
 data class AppRelease(val version: String, val url: String)
 
 class Repository(private val context: Context) {
-    private val lock = Mutex()
+    // Widget receivers/workers and the activity use the same process and transaction lock.
+    // Every mutation reads the latest file; an old activity snapshot can never erase a widget review.
+    companion object {
+        private val lock = Mutex()
+        private val updates = MutableStateFlow<LearningData?>(null)
+    }
+    val changes = updates.asStateFlow()
     private val progress = AtomicFile(File(context.filesDir, "learning-v1.json"))
     private val deckCache = AtomicFile(File(context.filesDir, "deck-v1.json"))
 
+    suspend fun loadDeck(): Deck = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val bundled = context.assets.open("deck.json").use { codec.decodeFromString<Deck>(it.readLimited()).validated() }
+            val cached = runCatching { deckCache.openRead().use { codec.decodeFromString<Deck>(it.readLimited()).validated() } }.getOrNull()
+            cached?.takeIf { it.version >= bundled.version } ?: bundled
+        }
+    }
+
     suspend fun load(): Loaded = withContext(Dispatchers.IO) {
-        val bundled = context.assets.open("deck.json").use { codec.decodeFromString<Deck>(it.readLimited()).validated() }
-        val cached = runCatching { deckCache.openRead().use { codec.decodeFromString<Deck>(it.readLimited()).validated() } }.getOrNull()
-        val deck = cached?.takeIf { it.version >= bundled.version } ?: bundled
-        if (!progress.baseFile.exists() && !File(progress.baseFile.path + ".bak").exists()) return@withContext Loaded(deck, LearningData())
-        val data = runCatching { progress.openRead().use { codec.decodeFromString<LearningData>(it.readLimited()).validated() } }
+        val deck = loadDeck()
+        lock.withLock {
+            val (data, notice) = readProgress()
+            updates.value = data
+            Loaded(deck, data, notice)
+        }
+    }
+
+    private fun readProgress(): Pair<LearningData, String?> {
+        if (!progress.baseFile.exists() && !File(progress.baseFile.path + ".bak").exists()) return LearningData() to null
+        val data = runCatching { progress.openRead().use { codec.decodeFromString<LearningData>(it.readLimited(8 * 1024 * 1024)).validated() } }
         if (data.isFailure) {
             // Preserve a corrupt file for recovery rather than silently overwriting it.
             val recovered = File(context.filesDir, "learning-unreadable-${System.currentTimeMillis()}.json")
             runCatching { progress.openRead().use { input -> recovered.outputStream().use { input.copyTo(it) } } }
         }
-        Loaded(deck, data.getOrDefault(LearningData()), if (data.isFailure) "Progress could not be read. A recovery copy was kept on this device." else null)
+        return data.getOrDefault(LearningData()) to if (data.isFailure) "Progress could not be read. A recovery copy was kept on this device." else null
     }
 
-    suspend fun save(data: LearningData) = withContext(Dispatchers.IO) {
-        lock.withLock { writeAtomic(progress, codec.encodeToString(data)) }
+    suspend fun updateProgress(acknowledged: (LearningData, LearningData) -> Unit = { _, _ -> },
+                               transform: (LearningData) -> LearningData): Pair<LearningData, LearningData> = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val before = readProgress().first
+            val after = transform(before).validated()
+            if (after != before) writeAtomic(progress, codec.encodeToString(after))
+            acknowledged(before, after)
+            updates.value = after
+            before to after
+        }
     }
 
     suspend fun updateDeck(current: Deck): Deck? = withContext(Dispatchers.IO) {

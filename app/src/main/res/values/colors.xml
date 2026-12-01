@@ -65,4 +65,10 @@
     <color name="mot_launcher_back_card">@color/mot_cappuccino</color>
     <color name="mot_launcher_front_card">@color/mot_light_surface</color>
     <color name="mot_launcher_ink">@color/mot_light_primary</color>
+    <color name="mot_widget_primary">@color/mot_light_primary</color>
+    <color name="mot_widget_on_primary">@color/mot_light_on_primary</color>
+    <color name="mot_widget_text">@color/mot_light_text</color>
+    <color name="mot_widget_muted">@color/mot_light_text_secondary</color>
+    <color name="mot_widget_known">@color/mot_light_known</color>
+    <color name="mot_widget_unknown">@color/mot_light_unknown</color>
 </resources>

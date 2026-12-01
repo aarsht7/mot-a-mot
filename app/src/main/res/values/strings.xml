@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Mot à Mot · 15-card practice</string>
+    <string name="widget_description">Practise words and short sentences, one card at a time, without opening the app.</string>
+    <string name="widget_brand">mot à mot</string>
+    <string name="widget_progress">%1$d / %2$d</string>
+    <string name="widget_preview_progress">1 / 15</string>
+    <string name="widget_preview_prompt">apprendre</string>
+    <string name="widget_preview_type">French · Verb</string>
+    <string name="widget_french">French</string>
+    <string name="widget_english">English</string>
+    <string name="widget_sentence">Sentence</string>
+    <string name="widget_noun_feminine">Noun · feminine</string>
+    <string name="widget_noun_masculine">Noun · masculine</string>
+    <string name="widget_noun_both">Noun · masc. / fem.</string>
+    <string name="widget_card_type">%1$s · %2$s</string>
+    <string name="widget_open_app">Open Mot à Mot</string>
+    <string name="widget_undo">Undo</string>
+    <string name="widget_undo_description">Undo the last widget review</string>
+    <string name="widget_reveal">Reveal answer</string>
+    <string name="widget_again">Again</string>
+    <string name="widget_again_description">Review this word again</string>
+    <string name="widget_known">Know it</string>
+    <string name="widget_known_description">I know this answer</string>
+    <string name="widget_recall_hint">Think first, then reveal.</string>
+    <string name="widget_answer_hint">Tap the card to see the question.</string>
+    <string name="widget_complete">One deck closer.</string>
+    <string name="widget_complete_hint">%1$d cards reviewed. Time for a breather.</string>
+    <string name="widget_next_at">Next deck after %1$s</string>
+    <string name="widget_new_now">New deck now</string>
+    <string name="widget_error">Could not load cards.</string>
+    <string name="widget_error_hint">Your saved progress is kept. Tap Retry.</string>
+    <string name="widget_retry">Retry</string>
+</resources>

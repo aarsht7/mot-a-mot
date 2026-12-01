@@ -44,7 +44,8 @@ private fun SwitchSetting(title: String, detail: String, checked: Boolean, onCha
 @Composable
 fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferences) -> Unit,
                    onExport: () -> Unit, onImport: () -> Unit, onWordsUpdate: () -> Unit,
-                   onAppUpdate: () -> Unit, onRelease: () -> Unit, onSource: () -> Unit, onHelp: () -> Unit) {
+                   onAppUpdate: () -> Unit, onRelease: () -> Unit, onSource: () -> Unit, onHelp: () -> Unit,
+                   onAddWidget: () -> Unit) {
     val p = state.data.preferences
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -79,6 +80,14 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             }
             SwitchSetting("English → French", "Practise producing the French word.", p.reverse) { value -> onPreferences { it.copy(reverse = value) } }
             SwitchSetting("Show review buttons", "An alternative to swiping. Also shown with TalkBack.", p.showRatingButtons) { value -> onPreferences { it.copy(showRatingButtons = value) } }
+        }
+        SettingGroup("Home-screen practice") {
+            Text("One small deck at a time", style = MaterialTheme.typography.titleMedium)
+            Text("Practise 15 words and short sentences without opening the app. Your next deck becomes available an hour after you finish, or sooner with New deck now.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onAddWidget, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) {
+                Text("Add practice widget")
+            }
         }
         SettingGroup("Your progress") {
             Text("Saved on this device", style = MaterialTheme.typography.titleMedium)

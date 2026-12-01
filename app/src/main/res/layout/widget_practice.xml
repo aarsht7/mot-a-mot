@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp"
+    android:background="@drawable/widget_background" android:clipToOutline="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/widget_brand" android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end"
+            android:fontFamily="sans-serif-medium" android:textSize="14sp" android:text="@string/widget_brand"
+            android:textColor="@color/mot_widget_primary" android:focusable="true" />
+        <TextView android:id="@+id/widget_undo" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:minWidth="48dp" android:gravity="center" android:paddingHorizontal="8dp"
+            android:textSize="13sp" android:text="@string/widget_undo" android:visibility="gone" android:focusable="true"
+            android:contentDescription="@string/widget_undo_description" android:textColor="@color/mot_widget_primary" />
+        <TextView android:id="@+id/widget_progress" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:paddingStart="8dp" android:textSize="12sp" android:text="@string/widget_preview_progress"
+            android:textColor="@color/mot_widget_muted" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical" android:gravity="center">
+        <TextView android:id="@+id/widget_type" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="12sp" android:maxLines="2" android:ellipsize="end"
+            android:text="@string/widget_preview_type" android:textColor="@color/mot_widget_muted" />
+        <TextView android:id="@+id/widget_prompt" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:gravity="center"
+            android:fontFamily="serif" android:textSize="28sp" android:maxLines="5" android:ellipsize="end"
+            android:text="@string/widget_preview_prompt" android:textColor="@color/mot_widget_text" android:focusable="true" />
+        <TextView android:id="@+id/widget_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="12sp" android:maxLines="2" android:ellipsize="end"
+            android:text="@string/widget_recall_hint" android:textColor="@color/mot_widget_muted" />
+    </LinearLayout>
+    <Button android:id="@+id/widget_reveal" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:minHeight="48dp" android:padding="10dp"
+        android:fontFamily="sans-serif-medium" android:textSize="14sp" android:textAllCaps="false" android:maxLines="2"
+        android:stateListAnimator="@null" android:background="@drawable/widget_primary" android:backgroundTint="@null"
+        android:text="@string/widget_reveal" android:textColor="@color/mot_widget_on_primary" />
+    <LinearLayout android:id="@+id/widget_ratings" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:orientation="horizontal" android:visibility="gone">
+        <Button android:id="@+id/widget_again" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginEnd="4dp" android:minHeight="48dp" android:padding="10dp"
+            android:fontFamily="sans-serif-medium" android:textSize="14sp" android:textAllCaps="false" android:maxLines="2"
+            android:stateListAnimator="@null" android:background="@drawable/widget_again" android:backgroundTint="@null"
+            android:text="@string/widget_again" android:contentDescription="@string/widget_again_description"
+            android:textColor="@color/mot_widget_unknown" />
+        <Button android:id="@+id/widget_known" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="4dp" android:minHeight="48dp" android:padding="10dp"
+            android:fontFamily="sans-serif-medium" android:textSize="14sp" android:textAllCaps="false" android:maxLines="2"
+            android:stateListAnimator="@null" android:background="@drawable/widget_known" android:backgroundTint="@null"
+            android:text="@string/widget_known" android:contentDescription="@string/widget_known_description"
+            android:textColor="@color/mot_widget_known" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,145 @@
+package com.aarsht7.motamot
+
+import com.aarsht7.motamot.data.codec
+import com.aarsht7.motamot.model.*
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Test
+
+class WidgetSessionTest {
+    private val words = (0 until 80).map { Word("word-$it", "mot $it", "word $it", "phrase",
+        topic = "Test", example = "Une phrase $it.", exampleEnglish = "A sentence $it.") }
+    private val day = "2026-12-01"
+    private val now = WidgetTime(1_800_000_000_000, 10_000, 4)
+    private fun later(ms: Long) = now.copy(wallMs = now.wallMs + ms, elapsedMs = now.elapsedMs + ms)
+    private fun start() = WidgetSessionEngine.apply(LearningData(), words, 7, WidgetAction.RENDER, now, day)
+    private fun act(data: LearningData, action: WidgetAction, time: WidgetTime = now): LearningData {
+        val session = data.widgetSessions.getValue(7)
+        return WidgetSessionEngine.apply(data, words, 7, action, time, day, session.id, session.position, session.revealed).validated()
+    }
+    private fun finish(initial: LearningData = start(), time: WidgetTime = now): LearningData {
+        var data = initial
+        while (!data.widgetSessions.getValue(7).complete) {
+            if (!data.widgetSessions.getValue(7).revealed) data = act(data, WidgetAction.REVEAL, time)
+            data = act(data, WidgetAction.KNOWN, time)
+        }
+        return data
+    }
+
+    @Test fun `deck has fifteen distinct cards including five contextual sentences`() {
+        val session = start().widgetSessions.getValue(7)
+        assertEquals(15, session.cards.size)
+        assertEquals(15, session.cards.map { it.wordId }.toSet().size)
+        assertEquals(5, session.cards.count { it.sentence })
+        assertEquals("mot 0", session.current!!.prompt(false))
+        assertEquals("word 0", session.current!!.answer(false))
+        assertEquals("word 0", session.current!!.prompt(true))
+        assertEquals("mot 0", session.current!!.answer(true))
+        assertEquals("Une phrase 2.", session.cards[2].prompt(false))
+        val short = WidgetSessionEngine.newSession(words.take(4), emptyMap(), null, false, now.wallMs)
+        assertEquals(4, short.cards.size)
+        short.validated()
+    }
+
+    @Test fun `unfinished deck persists without starting the hour timer`() {
+        var data = start()
+        repeat(14) { data = act(act(data, WidgetAction.REVEAL), WidgetAction.KNOWN) }
+        val session = data.widgetSessions.getValue(7)
+        assertNull(session.finishedAt)
+        assertEquals(14, data.dailyCounts[day])
+        assertEquals(data, act(data, WidgetAction.RENDER, later(24 * 3_600_000L)))
+        assertEquals(data, act(data, WidgetAction.REFRESH))
+        data = act(act(data, WidgetAction.REVEAL), WidgetAction.KNOWN, later(90_000))
+        assertEquals(later(90_000), data.widgetSessions.getValue(7).finishedAt)
+        assertEquals(15, data.dailyCounts[day])
+    }
+
+    @Test fun `fresh deck is available one hour after the last review and avoids previous words`() {
+        val data = finish(time = later(120_000))
+        val original = data.widgetSessions.getValue(7)
+        assertEquals(3_600_000L, original.remaining(later(120_000)))
+        assertEquals(data, act(data, WidgetAction.RENDER, later(120_000 + 3_599_999)))
+        val fresh = act(data, WidgetAction.RENDER, later(120_000 + 3_600_000))
+        val session = fresh.widgetSessions.getValue(7)
+        assertNotEquals(original.id, session.id)
+        assertTrue(session.cards.none { card -> original.cards.any { it.wordId == card.wordId } })
+        assertEquals(0, session.position)
+        assertEquals(15, fresh.dailyCounts[day])
+        assertEquals(fresh, act(fresh, WidgetAction.RENDER, later(24 * 3_600_000L)))
+    }
+
+    @Test fun `manual refresh bypasses only a finished deck's wait`() {
+        val finished = finish()
+        val fresh = act(finished, WidgetAction.REFRESH)
+        assertNotEquals(finished.widgetSessions.getValue(7).id, fresh.widgetSessions.getValue(7).id)
+        assertEquals(0, fresh.widgetSessions.getValue(7).position)
+        assertEquals(15, fresh.dailyCounts[day])
+        assertEquals(fresh, act(fresh, WidgetAction.REFRESH))
+    }
+
+    @Test fun `ratings require reveal and old taps cannot double count or skip cards`() {
+        val initial = start()
+        assertEquals(initial, act(initial, WidgetAction.KNOWN))
+        val revealed = act(initial, WidgetAction.REVEAL)
+        val saved = act(revealed, WidgetAction.AGAIN)
+        val old = revealed.widgetSessions.getValue(7)
+        val duplicate = WidgetSessionEngine.apply(saved, words, 7, WidgetAction.AGAIN, now, day,
+            old.id, old.position, old.revealed)
+        assertEquals(saved, duplicate)
+        assertEquals(1, saved.dailyCounts[day])
+        assertEquals(Knowledge.AGAIN, saved.reviews.getValue(old.current!!.wordId).knowledge)
+        val fresh = act(finish(saved), WidgetAction.REFRESH)
+        assertEquals(fresh, WidgetSessionEngine.apply(fresh, words, 7, WidgetAction.REVEAL, now, day,
+            old.id, old.position, old.revealed))
+    }
+
+    @Test fun `sentence recall stays learning while explicit word recall can be known`() {
+        val data = finish()
+        val session = data.widgetSessions.getValue(7)
+        session.cards.forEach { card ->
+            assertEquals(if (card.sentence) Knowledge.LEARNING else Knowledge.KNOWN,
+                data.reviews.getValue(card.wordId).knowledge)
+        }
+    }
+
+    @Test fun `undo final review removes cooldown and regrading starts a new hour`() {
+        val finished = finish()
+        var data = act(finished, WidgetAction.UNDO, later(10_000))
+        val session = data.widgetSessions.getValue(7)
+        assertEquals(14, session.position)
+        assertNull(session.finishedAt)
+        assertNull(data.reviews[session.current!!.wordId])
+        assertEquals(14, data.dailyCounts[day])
+        data = act(act(data, WidgetAction.REVEAL, later(20_000)), WidgetAction.AGAIN, later(20_000))
+        assertEquals(later(20_000), data.widgetSessions.getValue(7).finishedAt)
+        assertEquals(3_600_000L, data.widgetSessions.getValue(7).remaining(later(20_000)))
+    }
+
+    @Test fun `undo does not overwrite a newer app review`() {
+        val data = act(act(start(), WidgetAction.REVEAL), WidgetAction.KNOWN)
+        val id = data.widgetSessions.getValue(7).undo!!.wordId
+        val newer = data.copy(reviews = data.reviews + (id to Review(Knowledge.AGAIN, reviews = 2, lastEventId = "app-event")),
+            dailyCounts = mapOf(day to 2))
+        val undone = act(newer, WidgetAction.UNDO)
+        assertEquals(newer.reviews, undone.reviews)
+        assertEquals(2, undone.dailyCounts[day])
+        assertEquals(1, undone.widgetSessions.getValue(7).position)
+        assertNull(undone.widgetSessions.getValue(7).undo)
+    }
+
+    @Test fun `same-boot clock changes cannot bypass cooldown and reboot uses persisted wall time`() {
+        val session = finish().widgetSessions.getValue(7)
+        assertEquals(3_599_000L, session.remaining(now.copy(wallMs = now.wallMs + 86_400_000, elapsedMs = now.elapsedMs + 1000)))
+        assertEquals(3_599_000L, session.remaining(now.copy(wallMs = now.wallMs - 86_400_000, elapsedMs = now.elapsedMs + 1000)))
+        assertEquals(3_598_000L, session.remaining(now.copy(wallMs = now.wallMs + 2000, elapsedMs = 100, bootCount = 5)))
+    }
+
+    @Test fun `session and progress survive serialization and old backups gain safe defaults`() {
+        val data = finish()
+        assertEquals(data, codec.decodeFromString<LearningData>(codec.encodeToString(data)).validated())
+        val old = codec.decodeFromString<LearningData>("""{"schemaVersion":1,"reviews":{"old":{"knowledge":"KNOWN","successes":1,"dueAt":42,"reviews":1}}}""").validated()
+        assertTrue(old.widgetSessions.isEmpty())
+        assertEquals("", old.reviews.getValue("old").lastEventId)
+        assertEquals(0L, old.widgetRevision)
+    }
+}

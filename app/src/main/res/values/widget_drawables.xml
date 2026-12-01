@@ -1,0 +1,6 @@
+<resources>
+    <item type="drawable" name="widget_background">@drawable/widget_background_light</item>
+    <item type="drawable" name="widget_primary">@drawable/widget_primary_light</item>
+    <item type="drawable" name="widget_known">@drawable/widget_known_light</item>
+    <item type="drawable" name="widget_again">@drawable/widget_again_light</item>
+</resources>

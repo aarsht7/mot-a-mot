@@ -32,6 +32,7 @@ import com.aarsht7.motamot.data.REPOSITORY_URL
 import com.aarsht7.motamot.data.readLimited
 import com.aarsht7.motamot.model.*
 import com.aarsht7.motamot.ui.*
+import com.aarsht7.motamot.widget.WidgetUpdates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,7 +104,7 @@ class MainActivity : ComponentActivity() {
         val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if(uri != null) scope.launch {
                 val data = withContext(Dispatchers.IO) { runCatching {
-                    requireNotNull(contentResolver.openInputStream(uri)).use { it.readLimited() }
+                    requireNotNull(contentResolver.openInputStream(uri)).use { it.readLimited(8 * 1024 * 1024) }
                 }.getOrNull() }
                 if(data != null) pendingImport = data else vm.message("Couldn't read the backup file")
             }
@@ -151,7 +152,10 @@ class MainActivity : ComponentActivity() {
                             Destination.PROGRESS -> ProgressScreen(state)
                             Destination.SETTINGS -> SettingsScreen(state, vm::preferences,
                                 { export.launch("mot-a-mot-backup.json") }, { restore.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
-                                vm::updateWords, vm::checkAppUpdate, { state.releaseUrl?.let(::open) }, { open(REPOSITORY_URL) }, { showHelp = true })
+                                vm::updateWords, vm::checkAppUpdate, { state.releaseUrl?.let(::open) }, { open(REPOSITORY_URL) }, { showHelp = true }, {
+                                    val requested = runCatching { WidgetUpdates.requestPin(this@MainActivity) }.getOrDefault(false)
+                                    if (!requested) vm.message("Long-press your home screen, choose Widgets, then Mot à Mot")
+                                })
                         }
                     }
                 }

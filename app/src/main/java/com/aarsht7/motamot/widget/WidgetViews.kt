@@ -1,0 +1,135 @@
+package com.aarsht7.motamot.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.net.Uri
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import com.aarsht7.motamot.MainActivity
+import com.aarsht7.motamot.data.Repository
+import com.aarsht7.motamot.R
+import com.aarsht7.motamot.model.*
+import java.util.Date
+
+object WidgetViews {
+    fun update(context: Context, id: Int, data: LearningData, time: WidgetTime) {
+        val session = data.widgetSessions[id] ?: return showError(context, id)
+        AppWidgetManager.getInstance(context).updateAppWidget(id, build(context, id, data, session, time))
+    }
+
+    internal fun build(context: Context, id: Int, data: LearningData, session: WidgetSession, time: WidgetTime): RemoteViews {
+        return baseViews(context, data.preferences.theme).apply {
+            val number = if (session.complete) session.cards.size else session.position + 1
+            setTextViewText(R.id.widget_progress, context.getString(R.string.widget_progress, number, session.cards.size))
+            val undo = session.undo
+            val canUndo = undo != null && data.reviews[undo.wordId]?.lastEventId == undo.eventId
+            setViewVisibility(R.id.widget_undo, if (canUndo) View.VISIBLE else View.GONE)
+            setOnClickPendingIntent(R.id.widget_undo, action(context, id, WidgetAction.UNDO, session))
+            val open = Intent(context, MainActivity::class.java)
+                .setData(Uri.parse("motamot://widget/$id/open"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            setOnClickPendingIntent(R.id.widget_brand, PendingIntent.getActivity(context, id, open,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            setContentDescription(R.id.widget_brand, context.getString(R.string.widget_open_app))
+
+            if (session.complete) {
+                setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_complete))
+                setTextViewTextSize(R.id.widget_prompt, TypedValue.COMPLEX_UNIT_SP, 28f)
+                val at = Date(time.wallMs + session.remaining(time))
+                val clock = android.text.format.DateFormat.getTimeFormat(context).format(at)
+                setTextViewText(R.id.widget_type, context.getString(R.string.widget_next_at, clock))
+                setTextViewText(R.id.widget_hint, context.getString(R.string.widget_complete_hint, session.cards.size))
+                setViewVisibility(R.id.widget_ratings, View.GONE)
+                setViewVisibility(R.id.widget_reveal, View.VISIBLE)
+                setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_new_now))
+                setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.REFRESH, session))
+                setContentDescription(R.id.widget_prompt, context.getString(R.string.widget_complete))
+                setOnClickPendingIntent(R.id.widget_prompt, action(context, id, WidgetAction.RENDER, session))
+            } else {
+                val card = requireNotNull(session.current)
+                val shown = if (session.revealed) card.answer(session.reverse) else card.prompt(session.reverse)
+                setTextViewText(R.id.widget_prompt, shown)
+                setContentDescription(R.id.widget_prompt, shown)
+                setTextViewTextSize(R.id.widget_prompt, TypedValue.COMPLEX_UNIT_SP,
+                    if (card.sentence || shown.length > 35) 20f else 28f)
+                val french = if (session.revealed) session.reverse else !session.reverse
+                val language = context.getString(if (french) R.string.widget_french else R.string.widget_english)
+                val kind = when {
+                    card.sentence -> context.getString(R.string.widget_sentence)
+                    card.kind == "noun" && card.gender == "f" -> context.getString(R.string.widget_noun_feminine)
+                    card.kind == "noun" && card.gender == "m" -> context.getString(R.string.widget_noun_masculine)
+                    card.kind == "noun" -> context.getString(R.string.widget_noun_both)
+                    else -> card.kind.replaceFirstChar(Char::titlecase)
+                }
+                setTextViewText(R.id.widget_type, context.getString(R.string.widget_card_type, language, kind))
+                setTextViewText(R.id.widget_hint, context.getString(if (session.revealed) R.string.widget_answer_hint else R.string.widget_recall_hint))
+                setViewVisibility(R.id.widget_ratings, if (session.revealed) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.widget_reveal, if (session.revealed) View.GONE else View.VISIBLE)
+                setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_reveal))
+                setOnClickPendingIntent(R.id.widget_prompt, action(context, id, WidgetAction.REVEAL, session))
+                setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.REVEAL, session))
+                setOnClickPendingIntent(R.id.widget_again, action(context, id, WidgetAction.AGAIN, session))
+                setOnClickPendingIntent(R.id.widget_known, action(context, id, WidgetAction.KNOWN, session))
+            }
+        }
+    }
+
+    private fun baseViews(context: Context, theme: ThemeMode): RemoteViews {
+        val dark = when (theme) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.SYSTEM -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        }
+        fun color(light: Int, night: Int) = context.getColor(if (dark) night else light)
+        val primary = color(R.color.mot_light_primary, R.color.mot_dark_primary)
+        val content = color(R.color.mot_light_text, R.color.mot_dark_text)
+        val muted = color(R.color.mot_light_text_secondary, R.color.mot_dark_text_secondary)
+        return RemoteViews(context.packageName, R.layout.widget_practice).apply {
+            setInt(android.R.id.background, "setBackgroundResource", if (dark) R.drawable.widget_background_dark else R.drawable.widget_background_light)
+            setInt(R.id.widget_reveal, "setBackgroundResource", if (dark) R.drawable.widget_primary_dark else R.drawable.widget_primary_light)
+            setInt(R.id.widget_again, "setBackgroundResource", if (dark) R.drawable.widget_again_dark else R.drawable.widget_again_light)
+            setInt(R.id.widget_known, "setBackgroundResource", if (dark) R.drawable.widget_known_dark else R.drawable.widget_known_light)
+            listOf(R.id.widget_brand, R.id.widget_undo, R.id.widget_prompt).forEach {
+                setInt(it, "setBackgroundResource", if (dark) R.drawable.widget_touch_dark else R.drawable.widget_touch_light)
+            }
+            setTextColor(R.id.widget_brand, primary)
+            setTextColor(R.id.widget_undo, primary)
+            setTextColor(R.id.widget_prompt, content)
+            listOf(R.id.widget_progress, R.id.widget_type, R.id.widget_hint).forEach { setTextColor(it, muted) }
+            setTextColor(R.id.widget_reveal, color(R.color.mot_light_on_primary, R.color.mot_dark_on_primary))
+            setTextColor(R.id.widget_again, color(R.color.mot_light_unknown, R.color.mot_dark_unknown))
+            setTextColor(R.id.widget_known, color(R.color.mot_light_known, R.color.mot_dark_known))
+        }
+    }
+
+    internal fun action(context: Context, id: Int, op: WidgetAction, session: WidgetSession?): PendingIntent {
+        val intent = Intent(context, PracticeWidgetProvider::class.java).setAction(WidgetUpdates.ACTION)
+            .setData(Uri.parse("motamot://widget/$id/${session?.id.orEmpty()}/${session?.position ?: -1}/${session?.revealed ?: false}/$op"))
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            .putExtra(WidgetUpdates.ID, id).putExtra(WidgetUpdates.OP, op.name)
+            .putExtra(WidgetUpdates.SESSION, session?.id.orEmpty())
+            .putExtra(WidgetUpdates.POSITION, session?.position ?: -1)
+            .putExtra(WidgetUpdates.REVEALED, session?.revealed ?: false)
+        return PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    fun showError(context: Context, id: Int) {
+        if (id !in WidgetUpdates.ids(context)) return
+        val views = baseViews(context, Repository(context.applicationContext).changes.value?.preferences?.theme ?: ThemeMode.SYSTEM).apply {
+            setTextViewText(R.id.widget_prompt, context.getString(R.string.widget_error))
+            setTextViewText(R.id.widget_type, context.getString(R.string.widget_label))
+            setTextViewText(R.id.widget_hint, context.getString(R.string.widget_error_hint))
+            setTextViewText(R.id.widget_progress, "")
+            setViewVisibility(R.id.widget_undo, View.GONE)
+            setViewVisibility(R.id.widget_ratings, View.GONE)
+            setViewVisibility(R.id.widget_reveal, View.VISIBLE)
+            setTextViewText(R.id.widget_reveal, context.getString(R.string.widget_retry))
+            setOnClickPendingIntent(R.id.widget_reveal, action(context, id, WidgetAction.RENDER, null))
+        }
+        AppWidgetManager.getInstance(context).updateAppWidget(id, views)
+    }
+}

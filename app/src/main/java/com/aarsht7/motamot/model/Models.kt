@@ -51,6 +51,7 @@ data class Review(
     val successes: Int = 0,
     val dueAt: Long = 0,
     val reviews: Int = 0,
+    val lastEventId: String = "",
 )
 
 @Serializable
@@ -71,14 +72,19 @@ data class LearningData(
     val dailyCounts: Map<String, Int> = emptyMap(),
     val preferences: Preferences = Preferences(),
     val welcomed: Boolean = false,
+    val widgetSessions: Map<Int, WidgetSession> = emptyMap(),
+    val widgetRevision: Long = 0,
 ) {
     fun validated(): LearningData = apply {
         require(schemaVersion == 1 && reviews.size <= 10000 && dailyCounts.size <= 40000)
+        require(widgetSessions.size <= 16 && widgetRevision >= 0)
+        widgetSessions.forEach { (id, session) -> require(id > 0); session.validated() }
         require(preferences.recallSeconds in listOf(8, 12, 20, 30))
         require(preferences.goal in listOf(5, 15, 30))
         reviews.forEach { (id, r) ->
             require(id.matches(Regex("[a-z0-9-]{1,80}")))
             require(r.successes in 0..100000 && r.reviews in 0..1000000 && r.dueAt >= 0)
+            require(r.lastEventId.length <= 80)
         }
         dailyCounts.forEach { (day, count) ->
             java.time.LocalDate.parse(day)

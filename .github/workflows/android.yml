@@ -27,6 +27,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate the public vocabulary
         run: python3 scripts/validate_deck.py
+      - name: Check theme contrast
+        run: python3 scripts/check_theme_contrast.py
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - name: Build the Android app

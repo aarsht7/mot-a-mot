@@ -23,6 +23,20 @@ The current app uses the [French Blue, Cream & Cappuccino design system](docs/de
 
 The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. There are no claimed official CEFR levels. Grammar and examples can still benefit from native-speaker review. Corrections are welcome.
 
+## Practise on your home screen
+
+Use **Settings → Add practice widget**, or long-press an empty space on the Android home screen, choose Widgets and find **Mot à Mot · 15-card practice**. Pinning support depends on the launcher; the widget picker is the fallback.
+
+- Each widget keeps a deck of **15 distinct cards**, shown one at a time: ten words and five short example sentences. A smaller vocabulary produces a smaller deck. Unfinished decks stay in place until completed.
+- Think of the answer, tap **Reveal answer**, then choose **Again** or **Know it**. **Undo** reverses the last widget review. Android launchers reserve horizontal swipes, so the widget uses tap controls.
+- The **one-hour break starts after the fifteenth rating**, rather than when a deck is first opened. The finished screen shows when the next deck becomes available. **New deck now** skips the wait.
+- A persistent background task prepares the next deck after the hour. Android may delay it under battery-saving rules. Tapping the finished card also checks whether the hour has passed; New deck now is always available on a finished deck. An unread deck never rotates away on a timer.
+- Reviews and daily activity are shared with the app and saved together with the card position. The widget works offline and resumes after process death or reboot. New decks prioritise due reviews and unseen words, avoiding the previous fifteen where the vocabulary allows.
+- The launcher cannot measure attention time: Know it on a word is an explicit self-rating. A sentence provides context, so a correct sentence answer keeps the underlying word in Learning. There are no timed-recall penalties in the widget.
+- System/light/dark appearance and practice direction follow app preferences. The current deck keeps its direction until the next deck, so an active question never flips languages unexpectedly. Resizing preserves progress.
+
+Each placed widget has its own deck. Review data is shared across placements; undo never replaces a newer review from the app or another widget. No exact-alarm permission, account or network request is needed for practice.
+
 ## Build and test
 
 Open the repository in a compatible Android Studio, or install JDK 17, Android SDK platform 36 and build tools 35.0.0. Set `ANDROID_HOME` or a local `sdk.dir` in the ignored `local.properties`.
@@ -33,7 +47,7 @@ python3 scripts/check_theme_contrast.py
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, recall timing, deck and backup validation, real Compose reveal/swipe/undo interactions, conjugations and dark mode. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
+The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, recall timing, deck and backup validation, real Compose reveal/swipe/undo interactions, conjugations, dark mode, the widget's fifteen-card limit, cooldown, manual refresh, stale taps, undo and concurrent progress transactions. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
 
 Every push to `main` runs these checks in GitHub Actions and uploads test reports, screenshots, and a **development APK**. Development builds use `com.aarsht7.motamot.dev` and are separate from release installations. Their automatically generated debug keys are not a stable public update channel.
 
@@ -53,7 +67,7 @@ Words are fetched only on request, over HTTPS, without an API token. Missing net
 
 1. Generate a release signing keystore privately using Android Studio's signed APK wizard or `keytool`. Back it up securely; keep the same key for every release. Never commit it.
 2. Set these GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.1.0`.
+3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.2.0`.
 4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes it with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published.
 
 Public sideloading requires Android's installation consent and may be subject to Android developer-verification requirements for the user's region and device. Check the [official distribution guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution) and [developer verification guidance](https://developer.android.com/developer-verification) before wider distribution.
@@ -65,6 +79,8 @@ Edit `content/deck.json`, keep existing IDs stable, increment `version`, run `py
 ## Data and recovery
 
 Progress is local to this Android app, survives ordinary signed app updates, and is removed when the app is uninstalled or its data is cleared. Android cloud backup is disabled. Use Settings → Export backup before moving phones. Restore replaces local progress after confirmation. The archived website's browser-local backup format is different; Android import does not claim compatibility.
+
+Exports contain learning progress and preferences, and omit launcher-specific widget IDs and active decks. Restoring a backup keeps widgets already placed on this device. Removing a widget discards its deck but keeps its completed reviews.
 
 Unreadable progress is copied to a recovery file in private app storage before a fresh session starts. Unknown word IDs in backups remain preserved when decks change. Daily goals count reviews; revisiting the same word is another review.
 
