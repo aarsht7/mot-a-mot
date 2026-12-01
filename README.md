@@ -63,6 +63,12 @@ Each placed widget has its own deck. Review data is shared across placements; un
 | --- | --- | --- |
 | ![Home-screen question](docs/screenshots/widget-light.png) | ![Dark home-screen question](docs/screenshots/widget-dark.png) | ![Finished deck with refresh action](docs/screenshots/widget-complete.png) |
 
+| 2 × 2 · light | 2 × 2 · dark |
+| --- | --- |
+| ![First readable part of the longest sentence in a light 2×2 widget](docs/screenshots/widget-2x2-longest-light.png) | ![First readable part of the longest sentence in a dark 2×2 widget](docs/screenshots/widget-2x2-longest-dark.png) |
+
+The next arrow continues the same question; it does not advance to another card. [Full sentence in the app](docs/screenshots/study-longest-sentence.png).
+
 ## Build and test
 
 Open the repository in a compatible Android Studio, or install JDK 17, Android SDK platform 36 and build tools 35.0.0. Set `ANDROID_HOME` or a local `sdk.dir` in the ignored `local.properties`.
