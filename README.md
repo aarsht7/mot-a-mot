@@ -16,7 +16,7 @@ The selected [stacked serif wordmark](docs/brand/README.md) is shared by the ada
 | --- | --- |
 | ![Launcher and transparent header in light mode](docs/screenshots/brand-light.png) | ![Launcher and transparent header in dark mode](docs/screenshots/brand-dark.png) |
 
-[All words with future-scheduled reviews](docs/screenshots/study-all-words.png).
+[All words with future-scheduled reviews](docs/screenshots/study-all-words.png) · [A2 practice level](docs/screenshots/study-a2.png).
 
 ## Learn
 
