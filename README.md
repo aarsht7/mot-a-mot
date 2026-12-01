@@ -32,6 +32,12 @@ The selected [stacked serif wordmark](docs/brand/README.md) is shared by the ada
 
 The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. There are no claimed official CEFR levels. Grammar and examples can still benefit from native-speaker review. Corrections are welcome.
 
+## Suggest new words
+
+Use the [quick word suggestion form](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) for one or several `English | French` pairs. Only the list is required; maintainers add and verify grammar, examples and conjugations. Use the [detailed entry form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml) if you already have those details. These GitHub forms require an account and publish the issue publicly. Suggestions are reviewed before they enter the deck.
+
+The app does not yet have an account-free receiving channel. A public form, prefilled email draft or Android share flow can provide one once its destination is configured. See [the contribution guide](CONTRIBUTING.md) for the differences and the complete published-word format.
+
 ## Practise on your home screen
 
 Use **Settings → Add practice widget**, or long-press an empty space on the Android home screen, choose Widgets and find **Mot à Mot · 15-card practice**. Pinning support depends on the launcher; the widget picker is the fallback.

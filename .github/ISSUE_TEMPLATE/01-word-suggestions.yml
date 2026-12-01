@@ -1,0 +1,47 @@
+name: Suggest words (quick list)
+description: Suggest one or several English–French pairs. Maintainers add examples, grammar and conjugations.
+title: "[Words] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow Mot à Mot. **Only the word list is required.**
+
+        Write one `English | French` pair per line. Words, verbs and short sentences are welcome. If you are unsure about a translation, say so in the notes; you do not need to prepare JSON or conjugation tables.
+
+        Maintainers review suggestions, check duplicates and add the details needed for learning cards. Submitting an issue does not automatically publish words in the app. GitHub issues are public.
+  - type: textarea
+    id: word-pairs
+    attributes:
+      label: English–French pairs
+      description: One pair per line. For nouns, include an article if you know it. A small topical batch is easiest to review.
+      placeholder: |
+        umbrella | un parapluie
+        to choose | choisir
+        See you tomorrow! | À demain !
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: Optional. For example, food, travel, work or everyday conversation.
+      placeholder: Travel
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Meaning or usage notes
+      description: Optional. Explain the intended meaning, uncertain translations, noun gender, formal/informal usage or regional French.
+      placeholder: I mean a financial bank, rather than a riverbank.
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: References
+      description: Optional. Link to references you used, or say these are your own translations. Use your own example sentences when possible.
+    validations:
+      required: false

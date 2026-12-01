@@ -1,0 +1,110 @@
+name: Suggest a word with details
+description: Provide a single entry with its meaning, grammar and examples. Use the quick list for simpler suggestions.
+title: "[Word entry] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form collects the details used by the app. If you only have word pairs, choose **Suggest words (quick list)** instead.
+
+        Maintainers verify every entry before publication. French in the bundled deck is `fr-FR`; mention regional or register differences in the notes. GitHub issues are public.
+  - type: input
+    id: french
+    attributes:
+      label: French word or phrase
+      description: Include accents. For a noun, include its article; for a verb, use the infinitive.
+      placeholder: un parapluie
+    validations:
+      required: true
+  - type: input
+    id: english
+    attributes:
+      label: English meaning
+      description: Give the translation for the specific sense you want to teach.
+      placeholder: an umbrella
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Word type
+      options:
+        - noun
+        - verb
+        - adjective
+        - adverb
+        - phrase
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: Everyday objects
+    validations:
+      required: true
+  - type: dropdown
+    id: gender
+    attributes:
+      label: Noun gender
+      description: Gender applies to nouns. French verbs do not have grammatical gender. Choose Needs review if uncertain.
+      options:
+        - Masculine (m)
+        - Feminine (f)
+        - Masculine or feminine (m/f)
+        - Not a noun
+        - Needs review
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: French example sentence
+      description: A short, natural example illustrating this meaning. Prefer your own wording.
+      placeholder: Je prends un parapluie parce qu’il pleut.
+    validations:
+      required: true
+  - type: textarea
+    id: example-english
+    attributes:
+      label: English translation of the example
+      placeholder: I am taking an umbrella because it is raining.
+    validations:
+      required: true
+  - type: textarea
+    id: conjugations
+    attributes:
+      label: Verb conjugations
+      description: For verbs, provide the six tenses below if known. Each line uses je/j’, tu, il/elle/on, nous, vous, ils/elles order. Leave this blank for other word types. Maintainers complete missing or uncertain forms.
+      placeholder: |
+        Présent: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+        Passé composé: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+        Imparfait: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+        Futur simple: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+        Conditionnel: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+        Subjonctif: form 1 | form 2 | form 3 | form 4 | form 5 | form 6
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Grammar and usage notes
+      description: Optional. Include adjective feminine forms, irregular plurals, pronunciation traps, register, regional usage or agreement notes.
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: References
+      description: Optional. Link to references used for meaning, gender or conjugations. Identify the source of any copied examples and any relevant reuse permission.
+    validations:
+      required: false
+  - type: input
+    id: suggested-id
+    attributes:
+      label: Suggested stable ID
+      description: Optional. Maintainers choose the final unique ID. Use lowercase ASCII letters, digits and hyphens, with at most 80 characters.
+      placeholder: parapluie
+    validations:
+      required: false
