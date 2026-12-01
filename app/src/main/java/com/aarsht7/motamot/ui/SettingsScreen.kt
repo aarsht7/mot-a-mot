@@ -63,9 +63,10 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Text("Daily goal", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 15, 30).forEach { goal ->
-                    FilterChip(goal == p.goal, { onPreferences { it.copy(goal = goal) } }, label = { Text("$goal words") }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(goal == p.goal, { onPreferences { it.copy(goal = goal) } }, label = { Text("$goal / day") }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
+            Text("A goal counts reviews, including another look at the same word.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Comfortable recall time", style = MaterialTheme.typography.titleMedium)
             Text("A right swipe after this time stays in Learning. There is no countdown to race.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
