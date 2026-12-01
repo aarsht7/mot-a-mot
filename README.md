@@ -2,6 +2,14 @@
 
 A quiet daily ritual for learning French, word by word. Native Kotlin and Jetpack Compose, Android 8.0 and later. Works offline, with no account, ads, analytics, Firebase, or Supabase.
 
+## Android preview
+
+Native Compose renders from the Android UI checks. [Builds, test results and development APK downloads](https://github.com/aarsht7/mot-a-mot/actions/workflows/android.yml).
+
+| Study · light | Study · dark | Conjugations |
+| --- | --- | --- |
+| ![Light theme card](docs/screenshots/study-light.png) | ![Dark theme card](docs/screenshots/study-dark.png) | ![Verb conjugation sheet](docs/screenshots/conjugation.png) |
+
 ## Learn
 
 - Think of the meaning, then tap to reveal the English translation and an example sentence.
