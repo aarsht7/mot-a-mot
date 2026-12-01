@@ -17,6 +17,8 @@ import com.aarsht7.motamot.model.matchesLevel
 import kotlinx.serialization.encodeToString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Rule
 import org.junit.Before
 import org.junit.Test
@@ -175,6 +177,29 @@ class AppUiTest {
             org.junit.Assert.assertEquals(words.map { it.id }.toSet(), model.state.value.queue.toSet())
             org.junit.Assert.assertEquals(saved, model.state.value.data.reviews[words.first().id])
         }
+    }
+
+    @Test fun longestSentenceGrowsTheCardWithoutClippingItsTranslationOrNotes() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val word = requireNotNull(model.state.value.deck).words.maxBy { it.french.length }
+        ui.runOnIdle { model.practice(word); model.reveal() }
+        for (tag in listOf("card-prompt", "translation", "card-example", "card-example-english", "card-note")) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            ui.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            org.junit.Assert.assertTrue(layouts.isNotEmpty())
+            org.junit.Assert.assertTrue("$tag must not overflow", layouts.none { it.hasVisualOverflow })
+            if (tag == "card-prompt") {
+                org.junit.Assert.assertTrue(layouts.single().layoutInput.style.fontSize.value in 20f..43f)
+                capture("study-longest-sentence")
+            }
+        }
+        ui.runOnIdle { model.preferences { it.copy(reverse = true) } }
+        val reverse = mutableListOf<TextLayoutResult>()
+        ui.onNodeWithTag("card-prompt", useUnmergedTree = true).performScrollTo()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(reverse) }
+        org.junit.Assert.assertEquals(word.english, reverse.single().layoutInput.text.text)
+        org.junit.Assert.assertFalse(reverse.single().hasVisualOverflow)
     }
 
     private fun capture(name: String) {

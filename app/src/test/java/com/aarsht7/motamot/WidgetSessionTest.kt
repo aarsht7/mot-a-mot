@@ -7,6 +7,34 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WidgetSessionTest {
+    @Test fun `reading long text never counts as a review and stale page taps are ignored`() {
+        val long = words.first().copy(french = "Une question assez longue pour plusieurs parties.",
+            english = "A question long enough to need several readable parts.")
+        var data = WidgetSessionEngine.apply(LearningData(), listOf(long), 7, WidgetAction.RENDER, now, day)
+        val first = data.widgetSessions.getValue(7)
+        data = WidgetSessionEngine.apply(data, listOf(long), 7, WidgetAction.NEXT_PART, now, day,
+            first.id, 0, false, 0, 12).validated()
+        assertEquals(12, data.widgetSessions.getValue(7).textOffset)
+        assertTrue(data.reviews.isEmpty())
+        assertTrue(data.dailyCounts.isEmpty())
+        assertNull(data.widgetSessions.getValue(7).finishedAt)
+        val stale = WidgetSessionEngine.apply(data, listOf(long), 7, WidgetAction.NEXT_PART, now, day,
+            first.id, 0, false, 0, 24)
+        assertEquals(data, stale)
+        data = WidgetSessionEngine.apply(data, listOf(long), 7, WidgetAction.REVEAL, now, day,
+            first.id, 0, false, 12).validated()
+        assertEquals(0, data.widgetSessions.getValue(7).textOffset)
+        data = WidgetSessionEngine.apply(data, listOf(long), 7, WidgetAction.NEXT_PART, now, day,
+            first.id, 0, true, 0, 10).validated()
+        // Offsets survive process death along with the frozen face.
+        data = codec.decodeFromString<LearningData>(codec.encodeToString(data)).validated()
+        assertEquals(10, data.widgetSessions.getValue(7).textOffset)
+        data = WidgetSessionEngine.apply(data, listOf(long), 7, WidgetAction.KNOWN, now, day,
+            first.id, 0, true, 10).validated()
+        assertEquals(1, data.dailyCounts[day])
+        assertEquals(0, data.widgetSessions.getValue(7).textOffset)
+        assertEquals(now, data.widgetSessions.getValue(7).finishedAt)
+    }
     @Test fun `level changes replace the deck without losing ratings and ignore old taps`() {
         val scoped = words.mapIndexed { index, word -> word.copy(level = if (index % 2 == 0) CefrLevel.A1 else CefrLevel.C2) }
         var data = LearningData(preferences = Preferences(practiceLevel = CefrLevel.A1))

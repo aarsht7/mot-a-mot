@@ -23,7 +23,9 @@ class PracticeWidgetProvider : AppWidgetProvider() {
                 WidgetUpdates.handle(context, id, action,
                     intent.getStringExtra(WidgetUpdates.SESSION).orEmpty(),
                     intent.getIntExtra(WidgetUpdates.POSITION, -1),
-                    intent.getBooleanExtra(WidgetUpdates.REVEALED, false))
+                    intent.getBooleanExtra(WidgetUpdates.REVEALED, false),
+                    textOffset = intent.getIntExtra(WidgetUpdates.TEXT_OFFSET, 0),
+                    nextTextOffset = intent.getIntExtra(WidgetUpdates.NEXT_TEXT_OFFSET, 0))
             }
         } else super.onReceive(context, intent)
     }

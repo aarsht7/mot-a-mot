@@ -1,6 +1,7 @@
 package com.aarsht7.motamot
 
 import android.content.Context
+import android.content.res.Configuration
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
@@ -17,6 +18,9 @@ import com.aarsht7.motamot.model.*
 import com.aarsht7.motamot.widget.PracticeWidgetProvider
 import com.aarsht7.motamot.widget.WidgetUpdates
 import com.aarsht7.motamot.widget.WidgetViews
+import com.aarsht7.motamot.widget.WidgetText
+import com.aarsht7.motamot.data.codec
+import android.util.TypedValue
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -141,6 +145,72 @@ class WidgetViewsTest {
         assertTrue(WidgetViews.compactSize(context, 7))
     }
 
+    @Test fun `longest published questions and answers fit two by two in both themes and large text`() {
+        val words = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).words
+        val worst = listOf(words.maxBy { it.french.length }, words.maxBy { it.english.length },
+            words.maxBy { it.example.length }, words.maxBy { it.exampleEnglish.length }).distinctBy { it.id }
+        for (scale in listOf(1f, 2f)) {
+            val host = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = scale })
+            for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK))
+                for ((width, height) in listOf(110 to 110, 150 to 160, 180 to 180, 220 to 160, 340 to 340))
+                    for (word in worst) for (sentence in listOf(false, true))
+                        for (reverse in listOf(false, true)) for (revealed in listOf(false, true)) {
+                            val snapshot = WidgetCard(word.id, word.french, word.english, word.example, word.exampleEnglish,
+                                word.kind, word.gender, sentence, word.level)
+                            var state = WidgetSession("longest", List(15) { snapshot.copy(wordId = "${word.id}-$it") }, position = 14,
+                                reverse = reverse, revealed = revealed, level = word.level)
+                            val whole = if (revealed) snapshot.answer(reverse) else snapshot.prompt(reverse)
+                            val pieces = mutableListOf<String>()
+                            var parts = 0
+                            while (true) {
+                                val data = LearningData(preferences = Preferences(theme = theme), widgetSessions = mapOf(7 to state))
+                                val view = WidgetViews.build(host, 7, data, state, time, compact = height < 280,
+                                    widthDp = width, heightDp = height).apply(host, FrameLayout(host))
+                                measure(view, width, height)
+                                assertFits(view)
+                                val prompt = view.findViewById<TextView>(R.id.widget_prompt)
+                                val floor = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, host.resources.displayMetrics)
+                                assertTrue("Unreadable text: $width x $height, $scale", prompt.textSize + 0.1f >= floor)
+                                val budget = when {
+                                    height < 160 -> height - 56 - if (scale <= 1.3f) (16 * scale).toInt() else 0
+                                    width < 220 -> height - 104
+                                    height < 280 -> height - 112
+                                    else -> height - 154 - (48 * scale).toInt()
+                                }
+                                val part = WidgetText.part(host, whole, state.textOffset,
+                                    width - if (width < 220 || height < 160) 8 else if (height < 280) 16 else 32, budget.coerceAtLeast(24))
+                                pieces += whole.substring(state.textOffset, part.end)
+                                if (width == 180 && height == 180 && scale == 1f && word.id == "encore-faudrait-il" &&
+                                    !sentence && !reverse && !revealed && parts == 0)
+                                    capture(view, "widget-2x2-longest-${theme.name.lowercase()}", width, height)
+                                if (!part.more) {
+                                    assertEquals(if (revealed) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_ratings).visibility)
+                                    break
+                                }
+                                assertEquals(View.GONE, view.findViewById<View>(R.id.widget_ratings).visibility)
+                                assertEquals(if (revealed) "Continue the answer" else "Continue the question",
+                                    view.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
+                                state = state.copy(textOffset = part.end).validated()
+                                assertTrue("Pagination must terminate", ++parts < whole.length)
+                            }
+                            assertEquals(whole, pieces.joinToString(""))
+                        }
+        }
+    }
+
+    @Test fun `square widget header provides one full size undo target`() {
+        val old = session.cards.first()
+        val undo = WidgetUndo(old.wordId, "event", null, "2026-12-01")
+        val active = session.copy(position = 1, undo = undo)
+        val data = LearningData(reviews = mapOf(old.wordId to Review(lastEventId = "event")))
+        val view = WidgetViews.build(context, 7, data, active, time, widthDp = 150, heightDp = 160)
+            .apply(context, FrameLayout(context))
+        measure(view, 150, 160)
+        assertFits(view)
+        assertTrue(view.findViewById<View>(R.id.widget_header).contentDescription.toString().startsWith("Undo the last widget review"))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_undo).visibility)
+    }
+
     private fun measure(view: View, width: Int, height: Int) {
         repeat(2) {
             view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
@@ -162,8 +232,10 @@ class WidgetViewsTest {
                 val layout = requireNotNull(view.layout)
                 assertTrue("Text clipped: ${view.text}", (0 until layout.lineCount).all { layout.getEllipsisCount(it) == 0 })
                 assertTrue("Text exceeds its height: ${view.text}", layout.height <= view.height - view.compoundPaddingTop - view.compoundPaddingBottom)
+                assertEquals("Text is missing its ending: ${view.text}", view.text.length, layout.getLineEnd(layout.lineCount - 1))
             }
-            if (view.id in setOf(R.id.widget_reveal, R.id.widget_again, R.id.widget_known, R.id.widget_undo, R.id.widget_brand)) {
+            val decorativeBrand = view.id == R.id.widget_brand && root.findViewById<View>(R.id.widget_header) != null
+            if (!decorativeBrand && view.id in setOf(R.id.widget_reveal, R.id.widget_again, R.id.widget_known, R.id.widget_undo, R.id.widget_brand, R.id.widget_header)) {
                 assertTrue("Touch target is too small", view.height >= 48 && view.width >= 48)
             }
             if (view is ViewGroup) for (index in 0 until view.childCount) check(view.getChildAt(index))

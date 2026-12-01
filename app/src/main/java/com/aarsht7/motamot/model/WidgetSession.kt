@@ -36,6 +36,7 @@ data class WidgetSession(
     val finishedAt: WidgetTime? = null,
     val undo: WidgetUndo? = null,
     val level: CefrLevel? = null,
+    val textOffset: Int = 0,
 ) {
     val empty: Boolean get() = cards.isEmpty()
     val complete: Boolean get() = !empty && position == cards.size
@@ -55,6 +56,8 @@ data class WidgetSession(
         require(position in 0..cards.size && nextOffset in 0..5000)
         require((finishedAt != null) == complete && (!complete || !revealed))
         require(!empty || (!revealed && undo == null))
+        val face = current?.let { if (revealed) it.answer(reverse) else it.prompt(reverse) }
+        require(if (face == null) textOffset == 0 else textOffset in face.indices)
         require(level == null || cards.all { it.level == level })
         cards.forEach {
             require(it.wordId.matches(Regex("[a-z0-9-]{1,80}")))
@@ -73,7 +76,7 @@ data class WidgetSession(
     }
 }
 
-enum class WidgetAction { RENDER, REVEAL, KNOWN, AGAIN, UNDO, REFRESH }
+enum class WidgetAction { RENDER, REVEAL, NEXT_PART, KNOWN, AGAIN, UNDO, REFRESH }
 
 object WidgetSessionEngine {
     const val DECK_SIZE = 15
@@ -105,7 +108,7 @@ object WidgetSessionEngine {
     /** A single reduction is committed with the review, daily count and card cursor in one atomic write. */
     fun apply(data: LearningData, words: List<Word>, widgetId: Int, action: WidgetAction, time: WidgetTime,
               day: String, expectedSession: String = "", expectedPosition: Int = -1,
-              expectedRevealed: Boolean = false): LearningData {
+              expectedRevealed: Boolean = false, expectedTextOffset: Int = 0, nextTextOffset: Int = 0): LearningData {
         require(widgetId > 0)
         val old = data.widgetSessions[widgetId]
         val level = data.preferences.practiceLevel
@@ -124,11 +127,20 @@ object WidgetSessionEngine {
                     (widgetId to fresh(old))) else data
         }
         // PendingIntents from an old face/card cannot double-rate or skip the following card.
-        if (old.id != expectedSession || old.position != expectedPosition || old.revealed != expectedRevealed) return data
+        if (old.id != expectedSession || old.position != expectedPosition || old.revealed != expectedRevealed ||
+            old.textOffset != expectedTextOffset) return data
         fun withSession(session: WidgetSession) = data.copy(widgetSessions = data.widgetSessions + (widgetId to session))
         when (action) {
             WidgetAction.REFRESH -> return if (old.complete || old.empty) withSession(fresh(old)) else data
-            WidgetAction.REVEAL -> return if (!old.complete && !old.empty) withSession(old.copy(revealed = !old.revealed)) else data
+            WidgetAction.REVEAL -> return if (!old.complete && !old.empty)
+                withSession(old.copy(revealed = !old.revealed, textOffset = 0)) else data
+            WidgetAction.NEXT_PART -> {
+                val card = old.current ?: return data
+                val text = if (old.revealed) card.answer(old.reverse) else card.prompt(old.reverse)
+                return if (nextTextOffset > old.textOffset && nextTextOffset < text.length &&
+                    !Character.isLowSurrogate(text[nextTextOffset]))
+                    withSession(old.copy(textOffset = nextTextOffset)) else data
+            }
             WidgetAction.UNDO -> {
                 val undo = old.undo ?: return data
                 if (data.reviews[undo.wordId]?.lastEventId != undo.eventId) return withSession(old.copy(undo = null))
@@ -137,7 +149,7 @@ object WidgetSessionEngine {
                     dailyCounts = data.dailyCounts + (undo.day to ((data.dailyCounts[undo.day] ?: 0) - 1).coerceAtLeast(0)),
                     widgetRevision = data.widgetRevision + 1,
                     widgetSessions = data.widgetSessions + (widgetId to old.copy(position = old.position - 1,
-                        revealed = false, finishedAt = null, undo = null)))
+                        revealed = false, finishedAt = null, undo = null, textOffset = 0)))
             }
             WidgetAction.KNOWN, WidgetAction.AGAIN -> {
                 val card = old.current ?: return data
@@ -152,7 +164,7 @@ object WidgetSessionEngine {
                 return data.copy(reviews = data.reviews + (card.wordId to review),
                     dailyCounts = data.dailyCounts + (day to ((data.dailyCounts[day] ?: 0) + 1)),
                     widgetRevision = data.widgetRevision + 1,
-                    widgetSessions = data.widgetSessions + (widgetId to old.copy(position = position, revealed = false,
+                    widgetSessions = data.widgetSessions + (widgetId to old.copy(position = position, revealed = false, textOffset = 0,
                         finishedAt = time.takeIf { position == old.cards.size },
                         undo = WidgetUndo(card.wordId, event, previous, day))))
             }

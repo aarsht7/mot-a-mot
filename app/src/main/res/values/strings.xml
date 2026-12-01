@@ -19,6 +19,11 @@
     <string name="widget_undo">Undo</string>
     <string name="widget_undo_description">Undo the last widget review</string>
     <string name="widget_reveal">Reveal answer</string>
+    <string name="widget_continue_question">Continue the question</string>
+    <string name="widget_continue_answer">Continue the answer</string>
+    <string name="widget_done_short">Done.</string>
+    <string name="widget_empty_short">Empty.</string>
+    <string name="widget_next_part_description">%1$s. %2$s</string>
     <string name="widget_again">Again</string>
     <string name="widget_again_description">Review this word again</string>
     <string name="widget_known">Know it</string>

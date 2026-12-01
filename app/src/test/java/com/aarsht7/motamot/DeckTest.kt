@@ -12,6 +12,13 @@ class DeckTest {
         val deck = bundled()
         assertTrue(deck.words.isNotEmpty())
         assertTrue(deck.words.all { it.level != null })
+        CefrLevel.entries.forEach { level ->
+            val scoped = deck.words.filter { it.level == level }
+            assertTrue("Enough cards at $level for a widget deck", scoped.size >= 15)
+            assertTrue("Sentences at $level", scoped.any { it.kind == "phrase" && it.french.length > 25 })
+            assertTrue("Informal entries at $level", scoped.any { "Slang" in it.topic && it.note.isNotBlank() })
+            assertTrue("Verbs at $level", scoped.any { it.kind == "verb" && it.conjugations.size == 6 })
+        }
         assertTrue(deck.words.any { it.kind == "verb" })
         assertTrue(deck.words.filter { it.kind == "verb" }.all { it.gender == null && it.conjugations.size == 6 })
         assertEquals("f", deck.words.first { it.id == "eau" }.gender)

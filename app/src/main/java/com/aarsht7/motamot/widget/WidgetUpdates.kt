@@ -32,6 +32,8 @@ object WidgetUpdates {
     const val SESSION = "widget_session"
     const val POSITION = "widget_position"
     const val REVEALED = "widget_revealed"
+    const val TEXT_OFFSET = "widget_text_offset"
+    const val NEXT_TEXT_OFFSET = "widget_next_text_offset"
     private val rendering = Mutex()
 
     fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
@@ -42,7 +44,7 @@ object WidgetUpdates {
 
     suspend fun handle(context: Context, id: Int, action: WidgetAction = WidgetAction.RENDER,
                        session: String = "", position: Int = -1, revealed: Boolean = false,
-                       fromTimer: Boolean = false) = withContext(Dispatchers.IO) {
+                       fromTimer: Boolean = false, textOffset: Int = 0, nextTextOffset: Int = 0) = withContext(Dispatchers.IO) {
         rendering.withLock {
             val live = ids(context).toSet()
             if (id !in live) return@withLock
@@ -52,7 +54,8 @@ object WidgetUpdates {
             val day = Instant.ofEpochMilli(now.wallMs).atZone(ZoneId.systemDefault()).toLocalDate().toString()
             val (_, data) = repository.updateProgress { latest ->
                 val clean = latest.copy(widgetSessions = latest.widgetSessions.filterKeys { it in live })
-                WidgetSessionEngine.apply(clean, deck.words, id, action, now, day, session, position, revealed)
+                WidgetSessionEngine.apply(clean, deck.words, id, action, now, day, session, position, revealed,
+                    textOffset, nextTextOffset)
             }
             WidgetViews.update(context, id, data, now)
             schedule(context, id, data.widgetSessions[id], now, fromTimer)

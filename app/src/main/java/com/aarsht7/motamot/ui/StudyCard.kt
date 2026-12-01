@@ -104,11 +104,11 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 }
             }
         }
-        Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 13.dp.toPx(); scaleX = 0.93f; rotationZ = 2f },
+        Surface(Modifier.matchParentSize().graphicsLayer { translationY = 13.dp.toPx(); scaleX = 0.93f; rotationZ = 2f },
             shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) {}
-        Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 7.dp.toPx(); scaleX = 0.97f; rotationZ = -1f },
+        Surface(Modifier.matchParentSize().graphicsLayer { translationY = 7.dp.toPx(); scaleX = 0.97f; rotationZ = -1f },
             shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {}
-        Surface(Modifier.fillMaxSize().testTag("study-card")
+        Surface(Modifier.fillMaxWidth().heightIn(min = minHeight).testTag("study-card")
             .graphicsLayer {
                 translationX = if(reducedMotion) 0f else currentOffset
                 rotationZ = if(reducedMotion) 0f else (currentOffset / widthPx * 12f).coerceIn(-16f, 16f)
@@ -121,7 +121,8 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
             }, shape = shape, shadowElevation = 2.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Eyebrow((if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind) +
                         word.level?.let { " · ${it.name}" }.orEmpty())
@@ -132,16 +133,16 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                         Text("Conjugate", style = MaterialTheme.typography.labelLarge)
                     } else Spacer(Modifier.height(48.dp))
                 }
-                Column(Modifier.weight(1f).fillMaxWidth().motFocusRing(RoundedCornerShape(18.dp)).clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
+                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).motFocusRing(RoundedCornerShape(18.dp)).clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
                     .testTag("reveal-area"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(if(reverse) word.english else word.french, fontFamily = if(reverse) FontFamily.SansSerif else FontFamily.Serif,
-                        fontSize = if((if(reverse) word.english else word.french).length > 15) 34.sp else 44.sp,
-                        lineHeight = 49.sp, letterSpacing = (-0.8).sp, fontWeight = FontWeight.Normal,
-                        textAlign = TextAlign.Center)
+                    AdaptiveCardText(if(reverse) word.english else word.french,
+                        MaterialTheme.typography.headlineLarge.copy(fontFamily = if(reverse) FontFamily.SansSerif else FontFamily.Serif,
+                            letterSpacing = (-0.8).sp, fontWeight = FontWeight.Normal, textAlign = TextAlign.Center),
+                        minSp = 20, maxSp = 44, preferredLines = 3, modifier = Modifier.testTag("card-prompt"))
                     Spacer(Modifier.height(18.dp))
-                    if(revealed) Text(if(reverse) word.french else word.english, color = MaterialTheme.colorScheme.primary,
-                        fontSize = 21.sp, lineHeight = 28.sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.testTag("translation"))
+                    if(revealed) AdaptiveCardText(if(reverse) word.french else word.english,
+                        MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center),
+                        minSp = 18, maxSp = 21, preferredLines = 2, modifier = Modifier.testTag("translation"))
                     else FilledTonalIconButton(onClick = latestReveal,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
@@ -152,10 +153,10 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 if(revealed) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(15.dp))
-                    Text(word.example, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    Text(word.example, Modifier.testTag("card-example"), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(5.dp))
-                    Text(word.exampleEnglish, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if(word.note.isNotEmpty()) Text(word.note, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall,
+                    Text(word.exampleEnglish, Modifier.testTag("card-example-english"), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if(word.note.isNotEmpty()) Text(word.note, Modifier.padding(top = 8.dp).testTag("card-note"), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
                 }

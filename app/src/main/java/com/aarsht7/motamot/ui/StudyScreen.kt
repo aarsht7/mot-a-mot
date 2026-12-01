@@ -63,9 +63,9 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             Spacer(Modifier.height(14.dp))
             val word = state.current
             if(word != null) {
-                key(state.mode, state.singleWordPractice, word.id) {
+                key(state.mode, state.singleWordPractice, level, word.id) {
                     SwipeCard(word, state.revealed, state.data.preferences.reverse, state.data.preferences.reducedMotion,
-                        onReveal, onRate, onRecallTime, onConjugate, Modifier.fillMaxWidth().height(cardHeight))
+                        onReveal, onRate, onRecallTime, onConjugate, Modifier.fillMaxWidth().heightIn(min = cardHeight))
                 }
                 Spacer(Modifier.height(24.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
