@@ -10,6 +10,14 @@ The app and home-screen widget use the [French Blue, Cream & Cappuccino design s
 | --- | --- | --- |
 | ![Light theme card](docs/screenshots/study-light.png) | ![Dark theme card](docs/screenshots/study-dark.png) | ![Verb conjugation sheet](docs/screenshots/conjugation.png) |
 
+The selected [stacked serif wordmark](docs/brand/README.md) is shared by the adaptive launcher icon, transparent app header and widget. The launcher follows the phone's appearance and supports themed icons; the header follows the app's selected appearance. The Study destination keeps its card symbol.
+
+| Brand · light | Brand · dark |
+| --- | --- |
+| ![Launcher and transparent header in light mode](docs/screenshots/brand-light.png) | ![Launcher and transparent header in dark mode](docs/screenshots/brand-dark.png) |
+
+[All words with future-scheduled reviews](docs/screenshots/study-all-words.png).
+
 ## Learn
 
 - Think of the meaning, then tap the eye or card to reveal the English translation and an example sentence. Optional review controls use a cross for Again and a checkmark for Know it, with accessible descriptions.
@@ -51,6 +59,7 @@ Open the repository in a compatible Android Studio, or install JDK 17, Android S
 ```sh
 python3 scripts/validate_deck.py
 python3 scripts/check_theme_contrast.py
+python3 scripts/generate_brand_assets.py --check
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
