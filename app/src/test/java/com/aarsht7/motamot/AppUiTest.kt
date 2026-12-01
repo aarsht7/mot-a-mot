@@ -4,6 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.inspector.WindowInspector
 import androidx.lifecycle.ViewModelProvider
+import com.aarsht7.motamot.data.codec
+import com.aarsht7.motamot.model.Destination
+import com.aarsht7.motamot.model.LearningData
+import com.aarsht7.motamot.model.Preferences
+import com.aarsht7.motamot.model.ThemeMode
+import kotlinx.serialization.encodeToString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
@@ -22,27 +28,18 @@ class AppUiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Before fun freshProgress() {
-        ui.waitUntil(15000) {
-            ui.onAllNodesWithText("A small daily ritual.").fetchSemanticsNodes().isNotEmpty() ||
-                ui.onAllNodesWithText("One word closer.").fetchSemanticsNodes().isNotEmpty()
-        }
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        ui.waitUntil(15000) { !model.state.value.loading }
         ui.runOnIdle {
-            ui.activity.deleteFile("learning-v1.json")
-            ui.activity.deleteFile("learning-v1.json.bak")
-            ViewModelProvider(ui.activity)[StudyViewModel::class.java].load()
+            model.importBackup(codec.encodeToString(LearningData(welcomed = true,
+                preferences = Preferences(theme = ThemeMode.LIGHT))))
+            model.navigate(Destination.STUDY)
+            model.clearNotice()
         }
+        ui.waitForIdle()
     }
 
     private fun start() {
-        try {
-            ui.waitUntil(15000) { ui.onAllNodesWithText("A small daily ritual.").fetchSemanticsNodes().isNotEmpty() }
-            ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Let's learn"))
-            ui.onNodeWithText("Let's learn").performClick()
-        } catch (error: Throwable) {
-            runCatching { println(ui.onAllNodes(isRoot()).onLast().printToString()) }
-            runCatching { capture("startup-failure") }
-            throw error
-        }
         ui.onNodeWithText("apprendre").assertIsDisplayed()
     }
 
@@ -71,16 +68,22 @@ class AppUiTest {
         ui.onNodeWithText("Dark").performScrollTo().performClick()
         ui.onNodeWithText("Study").performClick()
         capture("study-dark")
+        ui.onNodeWithText("Settings").performClick()
+        ui.onNodeWithText("How to practise").performScrollTo().performClick()
+        ui.onNodeWithText("A small daily ritual.").assertIsDisplayed()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Let's learn"))
+        ui.onNodeWithText("Let's learn").performClick()
     }
 
     private fun capture(name: String) {
         ui.waitForIdle()
         val file = File("build/screenshots/$name.png").apply { parentFile?.mkdirs() }
         ui.runOnIdle {
-            val root = WindowInspector.getGlobalWindowViews().lastOrNull { it.width > 0 && it.height > 0 }
-                ?: ui.activity.window.decorView
-            val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-            root.draw(Canvas(bitmap))
+            val roots = WindowInspector.getGlobalWindowViews().filter { it.width > 0 && it.height > 0 }
+                .ifEmpty { listOf(ui.activity.window.decorView) }
+            val bitmap = Bitmap.createBitmap(roots.maxOf { it.width }, roots.maxOf { it.height }, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            roots.forEach { it.draw(canvas) }
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
         }

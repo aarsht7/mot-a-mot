@@ -32,7 +32,7 @@ jobs:
       - name: Build the Android app
         run: ./gradlew assembleDebug --stacktrace
       - name: Test and lint the Android app
-        run: ./gradlew testDebugUnitTest lintDebug --stacktrace
+        run: ./gradlew testDebugUnitTest lintDebug --continue --stacktrace
       - name: Export visual review frames
         if: always()
         run: |
