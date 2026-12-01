@@ -87,7 +87,9 @@ object WidgetUpdates {
                 .build()
             // The delay is always measured from the recorded final review, never from a resize/update.
             // Keep goAsync alive until WorkManager has durably saved the delayed request.
-            manager.enqueueUniqueWork(workName(id), ExistingWorkPolicy.REPLACE, request).await()
+            // An early timer (for example after a clock change) must not cancel its own worker.
+            val policy = if (fromTimer) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+            manager.enqueueUniqueWork(workName(id), policy, request).await()
         } else if (!fromTimer) {
             manager.cancelUniqueWork(workName(id)).await()
         }
