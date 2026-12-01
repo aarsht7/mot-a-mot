@@ -1,0 +1,1432 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "language": "fr-FR",
+  "words": [
+    {
+      "id": "apprendre",
+      "french": "apprendre",
+      "english": "to learn",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "J’apprends un mot chaque jour.",
+      "exampleEnglish": "I learn a word every day.",
+      "conjugations": {
+        "Présent": [
+          "apprends",
+          "apprends",
+          "apprend",
+          "apprenons",
+          "apprenez",
+          "apprennent"
+        ],
+        "Passé composé": [
+          "ai appris",
+          "as appris",
+          "a appris",
+          "avons appris",
+          "avez appris",
+          "ont appris"
+        ],
+        "Imparfait": [
+          "apprenais",
+          "apprenais",
+          "apprenait",
+          "apprenions",
+          "appreniez",
+          "apprenaient"
+        ],
+        "Futur simple": [
+          "apprendrai",
+          "apprendras",
+          "apprendra",
+          "apprendrons",
+          "apprendrez",
+          "apprendront"
+        ],
+        "Conditionnel": [
+          "apprendrais",
+          "apprendrais",
+          "apprendrait",
+          "apprendrions",
+          "apprendriez",
+          "apprendraient"
+        ],
+        "Subjonctif": [
+          "apprenne",
+          "apprennes",
+          "apprenne",
+          "apprenions",
+          "appreniez",
+          "apprennent"
+        ]
+      }
+    },
+    {
+      "id": "etre",
+      "french": "être",
+      "english": "to be",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Nous sommes à la maison.",
+      "exampleEnglish": "We are at home.",
+      "conjugations": {
+        "Présent": [
+          "suis",
+          "es",
+          "est",
+          "sommes",
+          "êtes",
+          "sont"
+        ],
+        "Passé composé": [
+          "ai été",
+          "as été",
+          "a été",
+          "avons été",
+          "avez été",
+          "ont été"
+        ],
+        "Imparfait": [
+          "étais",
+          "étais",
+          "était",
+          "étions",
+          "étiez",
+          "étaient"
+        ],
+        "Futur simple": [
+          "serai",
+          "seras",
+          "sera",
+          "serons",
+          "serez",
+          "seront"
+        ],
+        "Conditionnel": [
+          "serais",
+          "serais",
+          "serait",
+          "serions",
+          "seriez",
+          "seraient"
+        ],
+        "Subjonctif": [
+          "sois",
+          "sois",
+          "soit",
+          "soyons",
+          "soyez",
+          "soient"
+        ]
+      }
+    },
+    {
+      "id": "avoir",
+      "french": "avoir",
+      "english": "to have",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "J’ai une question.",
+      "exampleEnglish": "I have a question.",
+      "conjugations": {
+        "Présent": [
+          "ai",
+          "as",
+          "a",
+          "avons",
+          "avez",
+          "ont"
+        ],
+        "Passé composé": [
+          "ai eu",
+          "as eu",
+          "a eu",
+          "avons eu",
+          "avez eu",
+          "ont eu"
+        ],
+        "Imparfait": [
+          "avais",
+          "avais",
+          "avait",
+          "avions",
+          "aviez",
+          "avaient"
+        ],
+        "Futur simple": [
+          "aurai",
+          "auras",
+          "aura",
+          "aurons",
+          "aurez",
+          "auront"
+        ],
+        "Conditionnel": [
+          "aurais",
+          "aurais",
+          "aurait",
+          "aurions",
+          "auriez",
+          "auraient"
+        ],
+        "Subjonctif": [
+          "aie",
+          "aies",
+          "ait",
+          "ayons",
+          "ayez",
+          "aient"
+        ]
+      }
+    },
+    {
+      "id": "aller",
+      "french": "aller",
+      "english": "to go",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Elle va au marché.",
+      "exampleEnglish": "She goes to the market.",
+      "conjugations": {
+        "Présent": [
+          "vais",
+          "vas",
+          "va",
+          "allons",
+          "allez",
+          "vont"
+        ],
+        "Passé composé": [
+          "suis allé",
+          "es allé",
+          "est allé",
+          "sommes allés",
+          "êtes allés",
+          "sont allés"
+        ],
+        "Imparfait": [
+          "allais",
+          "allais",
+          "allait",
+          "allions",
+          "alliez",
+          "allaient"
+        ],
+        "Futur simple": [
+          "irai",
+          "iras",
+          "ira",
+          "irons",
+          "irez",
+          "iront"
+        ],
+        "Conditionnel": [
+          "irais",
+          "irais",
+          "irait",
+          "irions",
+          "iriez",
+          "iraient"
+        ],
+        "Subjonctif": [
+          "aille",
+          "ailles",
+          "aille",
+          "allions",
+          "alliez",
+          "aillent"
+        ]
+      }
+    },
+    {
+      "id": "faire",
+      "french": "faire",
+      "english": "to do; to make",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Nous faisons du pain.",
+      "exampleEnglish": "We make bread.",
+      "conjugations": {
+        "Présent": [
+          "fais",
+          "fais",
+          "fait",
+          "faisons",
+          "faites",
+          "font"
+        ],
+        "Passé composé": [
+          "ai fait",
+          "as fait",
+          "a fait",
+          "avons fait",
+          "avez fait",
+          "ont fait"
+        ],
+        "Imparfait": [
+          "faisais",
+          "faisais",
+          "faisait",
+          "faisions",
+          "faisiez",
+          "faisaient"
+        ],
+        "Futur simple": [
+          "ferai",
+          "feras",
+          "fera",
+          "ferons",
+          "ferez",
+          "feront"
+        ],
+        "Conditionnel": [
+          "ferais",
+          "ferais",
+          "ferait",
+          "ferions",
+          "feriez",
+          "feraient"
+        ],
+        "Subjonctif": [
+          "fasse",
+          "fasses",
+          "fasse",
+          "fassions",
+          "fassiez",
+          "fassent"
+        ]
+      }
+    },
+    {
+      "id": "prendre",
+      "french": "prendre",
+      "english": "to take",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Je prends le train.",
+      "exampleEnglish": "I take the train.",
+      "conjugations": {
+        "Présent": [
+          "prends",
+          "prends",
+          "prend",
+          "prenons",
+          "prenez",
+          "prennent"
+        ],
+        "Passé composé": [
+          "ai pris",
+          "as pris",
+          "a pris",
+          "avons pris",
+          "avez pris",
+          "ont pris"
+        ],
+        "Imparfait": [
+          "prenais",
+          "prenais",
+          "prenait",
+          "prenions",
+          "preniez",
+          "prenaient"
+        ],
+        "Futur simple": [
+          "prendrai",
+          "prendras",
+          "prendra",
+          "prendrons",
+          "prendrez",
+          "prendront"
+        ],
+        "Conditionnel": [
+          "prendrais",
+          "prendrais",
+          "prendrait",
+          "prendrions",
+          "prendriez",
+          "prendraient"
+        ],
+        "Subjonctif": [
+          "prenne",
+          "prennes",
+          "prenne",
+          "prenions",
+          "preniez",
+          "prennent"
+        ]
+      }
+    },
+    {
+      "id": "venir",
+      "french": "venir",
+      "english": "to come",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Tu viens avec nous ?",
+      "exampleEnglish": "Are you coming with us?",
+      "conjugations": {
+        "Présent": [
+          "viens",
+          "viens",
+          "vient",
+          "venons",
+          "venez",
+          "viennent"
+        ],
+        "Passé composé": [
+          "suis venu",
+          "es venu",
+          "est venu",
+          "sommes venus",
+          "êtes venus",
+          "sont venus"
+        ],
+        "Imparfait": [
+          "venais",
+          "venais",
+          "venait",
+          "venions",
+          "veniez",
+          "venaient"
+        ],
+        "Futur simple": [
+          "viendrai",
+          "viendras",
+          "viendra",
+          "viendrons",
+          "viendrez",
+          "viendront"
+        ],
+        "Conditionnel": [
+          "viendrais",
+          "viendrais",
+          "viendrait",
+          "viendrions",
+          "viendriez",
+          "viendraient"
+        ],
+        "Subjonctif": [
+          "vienne",
+          "viennes",
+          "vienne",
+          "venions",
+          "veniez",
+          "viennent"
+        ]
+      }
+    },
+    {
+      "id": "pouvoir",
+      "french": "pouvoir",
+      "english": "can; to be able to",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Je peux vous aider.",
+      "exampleEnglish": "I can help you.",
+      "conjugations": {
+        "Présent": [
+          "peux",
+          "peux",
+          "peut",
+          "pouvons",
+          "pouvez",
+          "peuvent"
+        ],
+        "Passé composé": [
+          "ai pu",
+          "as pu",
+          "a pu",
+          "avons pu",
+          "avez pu",
+          "ont pu"
+        ],
+        "Imparfait": [
+          "pouvais",
+          "pouvais",
+          "pouvait",
+          "pouvions",
+          "pouviez",
+          "pouvaient"
+        ],
+        "Futur simple": [
+          "pourrai",
+          "pourras",
+          "pourra",
+          "pourrons",
+          "pourrez",
+          "pourront"
+        ],
+        "Conditionnel": [
+          "pourrais",
+          "pourrais",
+          "pourrait",
+          "pourrions",
+          "pourriez",
+          "pourraient"
+        ],
+        "Subjonctif": [
+          "puisse",
+          "puisses",
+          "puisse",
+          "puissions",
+          "puissiez",
+          "puissent"
+        ]
+      }
+    },
+    {
+      "id": "vouloir",
+      "french": "vouloir",
+      "english": "to want",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Je voudrais un café.",
+      "exampleEnglish": "I would like a coffee.",
+      "conjugations": {
+        "Présent": [
+          "veux",
+          "veux",
+          "veut",
+          "voulons",
+          "voulez",
+          "veulent"
+        ],
+        "Passé composé": [
+          "ai voulu",
+          "as voulu",
+          "a voulu",
+          "avons voulu",
+          "avez voulu",
+          "ont voulu"
+        ],
+        "Imparfait": [
+          "voulais",
+          "voulais",
+          "voulait",
+          "voulions",
+          "vouliez",
+          "voulaient"
+        ],
+        "Futur simple": [
+          "voudrai",
+          "voudras",
+          "voudra",
+          "voudrons",
+          "voudrez",
+          "voudront"
+        ],
+        "Conditionnel": [
+          "voudrais",
+          "voudrais",
+          "voudrait",
+          "voudrions",
+          "voudriez",
+          "voudraient"
+        ],
+        "Subjonctif": [
+          "veuille",
+          "veuilles",
+          "veuille",
+          "voulions",
+          "vouliez",
+          "veuillent"
+        ]
+      }
+    },
+    {
+      "id": "parler",
+      "french": "parler",
+      "english": "to speak",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Nous parlons français.",
+      "exampleEnglish": "We speak French.",
+      "conjugations": {
+        "Présent": [
+          "parle",
+          "parles",
+          "parle",
+          "parlons",
+          "parlez",
+          "parlent"
+        ],
+        "Passé composé": [
+          "ai parlé",
+          "as parlé",
+          "a parlé",
+          "avons parlé",
+          "avez parlé",
+          "ont parlé"
+        ],
+        "Imparfait": [
+          "parlais",
+          "parlais",
+          "parlait",
+          "parlions",
+          "parliez",
+          "parlaient"
+        ],
+        "Futur simple": [
+          "parlerai",
+          "parleras",
+          "parlera",
+          "parlerons",
+          "parlerez",
+          "parleront"
+        ],
+        "Conditionnel": [
+          "parlerais",
+          "parlerais",
+          "parlerait",
+          "parlerions",
+          "parleriez",
+          "parleraient"
+        ],
+        "Subjonctif": [
+          "parle",
+          "parles",
+          "parle",
+          "parlions",
+          "parliez",
+          "parlent"
+        ]
+      }
+    },
+    {
+      "id": "aimer",
+      "french": "aimer",
+      "english": "to like; to love",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "J’aime cette chanson.",
+      "exampleEnglish": "I like this song.",
+      "conjugations": {
+        "Présent": [
+          "aime",
+          "aimes",
+          "aime",
+          "aimons",
+          "aimez",
+          "aiment"
+        ],
+        "Passé composé": [
+          "ai aimé",
+          "as aimé",
+          "a aimé",
+          "avons aimé",
+          "avez aimé",
+          "ont aimé"
+        ],
+        "Imparfait": [
+          "aimais",
+          "aimais",
+          "aimait",
+          "aimions",
+          "aimiez",
+          "aimaient"
+        ],
+        "Futur simple": [
+          "aimerai",
+          "aimeras",
+          "aimera",
+          "aimerons",
+          "aimerez",
+          "aimeront"
+        ],
+        "Conditionnel": [
+          "aimerais",
+          "aimerais",
+          "aimerait",
+          "aimerions",
+          "aimeriez",
+          "aimeraient"
+        ],
+        "Subjonctif": [
+          "aime",
+          "aimes",
+          "aime",
+          "aimions",
+          "aimiez",
+          "aiment"
+        ]
+      }
+    },
+    {
+      "id": "ecouter",
+      "french": "écouter",
+      "english": "to listen to",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Tu écoutes la radio.",
+      "exampleEnglish": "You listen to the radio.",
+      "conjugations": {
+        "Présent": [
+          "écoute",
+          "écoutes",
+          "écoute",
+          "écoutons",
+          "écoutez",
+          "écoutent"
+        ],
+        "Passé composé": [
+          "ai écouté",
+          "as écouté",
+          "a écouté",
+          "avons écouté",
+          "avez écouté",
+          "ont écouté"
+        ],
+        "Imparfait": [
+          "écoutais",
+          "écoutais",
+          "écoutait",
+          "écoutions",
+          "écoutiez",
+          "écoutaient"
+        ],
+        "Futur simple": [
+          "écouterai",
+          "écouteras",
+          "écoutera",
+          "écouterons",
+          "écouterez",
+          "écouteront"
+        ],
+        "Conditionnel": [
+          "écouterais",
+          "écouterais",
+          "écouterait",
+          "écouterions",
+          "écouteriez",
+          "écouteraient"
+        ],
+        "Subjonctif": [
+          "écoute",
+          "écoutes",
+          "écoute",
+          "écoutions",
+          "écoutiez",
+          "écoutent"
+        ]
+      }
+    },
+    {
+      "id": "regarder",
+      "french": "regarder",
+      "english": "to watch; to look at",
+      "kind": "verb",
+      "topic": "Everyday verbs",
+      "example": "Elle regarde les étoiles.",
+      "exampleEnglish": "She looks at the stars.",
+      "conjugations": {
+        "Présent": [
+          "regarde",
+          "regardes",
+          "regarde",
+          "regardons",
+          "regardez",
+          "regardent"
+        ],
+        "Passé composé": [
+          "ai regardé",
+          "as regardé",
+          "a regardé",
+          "avons regardé",
+          "avez regardé",
+          "ont regardé"
+        ],
+        "Imparfait": [
+          "regardais",
+          "regardais",
+          "regardait",
+          "regardions",
+          "regardiez",
+          "regardaient"
+        ],
+        "Futur simple": [
+          "regarderai",
+          "regarderas",
+          "regardera",
+          "regarderons",
+          "regarderez",
+          "regarderont"
+        ],
+        "Conditionnel": [
+          "regarderais",
+          "regarderais",
+          "regarderait",
+          "regarderions",
+          "regarderiez",
+          "regarderaient"
+        ],
+        "Subjonctif": [
+          "regarde",
+          "regardes",
+          "regarde",
+          "regardions",
+          "regardiez",
+          "regardent"
+        ]
+      }
+    },
+    {
+      "id": "maison",
+      "french": "la maison",
+      "english": "house",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "La maison est près du parc.",
+      "exampleEnglish": "The house is near the park.",
+      "gender": "f"
+    },
+    {
+      "id": "livre",
+      "french": "le livre",
+      "english": "book",
+      "kind": "noun",
+      "topic": "Everyday life",
+      "example": "Ce livre est intéressant.",
+      "exampleEnglish": "This book is interesting.",
+      "gender": "m"
+    },
+    {
+      "id": "ville",
+      "french": "la ville",
+      "english": "city; town",
+      "kind": "noun",
+      "topic": "Places",
+      "example": "La ville est calme le matin.",
+      "exampleEnglish": "The town is quiet in the morning.",
+      "gender": "f"
+    },
+    {
+      "id": "soleil",
+      "french": "le soleil",
+      "english": "sun",
+      "kind": "noun",
+      "topic": "Nature",
+      "example": "Le soleil brille.",
+      "exampleEnglish": "The sun is shining.",
+      "gender": "m"
+    },
+    {
+      "id": "mer",
+      "french": "la mer",
+      "english": "sea",
+      "kind": "noun",
+      "topic": "Nature",
+      "example": "Nous regardons la mer.",
+      "exampleEnglish": "We look at the sea.",
+      "gender": "f"
+    },
+    {
+      "id": "cafe",
+      "french": "le café",
+      "english": "coffee; café",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Un café, s’il vous plaît.",
+      "exampleEnglish": "A coffee, please.",
+      "gender": "m"
+    },
+    {
+      "id": "eau",
+      "french": "l’eau",
+      "english": "water",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Je voudrais de l’eau.",
+      "exampleEnglish": "I would like some water.",
+      "gender": "f"
+    },
+    {
+      "id": "pain",
+      "french": "le pain",
+      "english": "bread",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Le pain est encore chaud.",
+      "exampleEnglish": "The bread is still warm.",
+      "gender": "m"
+    },
+    {
+      "id": "pomme",
+      "french": "la pomme",
+      "english": "apple",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Cette pomme est délicieuse.",
+      "exampleEnglish": "This apple is delicious.",
+      "gender": "f"
+    },
+    {
+      "id": "fromage",
+      "french": "le fromage",
+      "english": "cheese",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Tu aimes le fromage ?",
+      "exampleEnglish": "Do you like cheese?",
+      "gender": "m"
+    },
+    {
+      "id": "repas",
+      "french": "le repas",
+      "english": "meal",
+      "kind": "noun",
+      "topic": "Food & drink",
+      "example": "Le repas est prêt.",
+      "exampleEnglish": "The meal is ready.",
+      "gender": "m"
+    },
+    {
+      "id": "cuisine",
+      "french": "la cuisine",
+      "english": "kitchen; cooking",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "Le chat est dans la cuisine.",
+      "exampleEnglish": "The cat is in the kitchen.",
+      "gender": "f"
+    },
+    {
+      "id": "fenetre",
+      "french": "la fenêtre",
+      "english": "window",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "J’ouvre la fenêtre.",
+      "exampleEnglish": "I open the window.",
+      "gender": "f"
+    },
+    {
+      "id": "porte",
+      "french": "la porte",
+      "english": "door",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "La porte est ouverte.",
+      "exampleEnglish": "The door is open.",
+      "gender": "f"
+    },
+    {
+      "id": "cle",
+      "french": "la clé",
+      "english": "key",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "Où est ma clé ?",
+      "exampleEnglish": "Where is my key?",
+      "gender": "f"
+    },
+    {
+      "id": "chaise",
+      "french": "la chaise",
+      "english": "chair",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "Cette chaise est confortable.",
+      "exampleEnglish": "This chair is comfortable.",
+      "gender": "f"
+    },
+    {
+      "id": "table",
+      "french": "la table",
+      "english": "table",
+      "kind": "noun",
+      "topic": "Home",
+      "example": "Le livre est sur la table.",
+      "exampleEnglish": "The book is on the table.",
+      "gender": "f"
+    },
+    {
+      "id": "jardin",
+      "french": "le jardin",
+      "english": "garden",
+      "kind": "noun",
+      "topic": "Nature",
+      "example": "Les enfants jouent dans le jardin.",
+      "exampleEnglish": "The children play in the garden.",
+      "gender": "m"
+    },
+    {
+      "id": "arbre",
+      "french": "l’arbre",
+      "english": "tree",
+      "kind": "noun",
+      "topic": "Nature",
+      "example": "Cet arbre est très vieux.",
+      "exampleEnglish": "This tree is very old.",
+      "gender": "m"
+    },
+    {
+      "id": "fleur",
+      "french": "la fleur",
+      "english": "flower",
+      "kind": "noun",
+      "topic": "Nature",
+      "example": "Cette fleur est pour toi.",
+      "exampleEnglish": "This flower is for you.",
+      "gender": "f"
+    },
+    {
+      "id": "pluie",
+      "french": "la pluie",
+      "english": "rain",
+      "kind": "noun",
+      "topic": "Weather",
+      "example": "J’aime le bruit de la pluie.",
+      "exampleEnglish": "I like the sound of the rain.",
+      "gender": "f"
+    },
+    {
+      "id": "vent",
+      "french": "le vent",
+      "english": "wind",
+      "kind": "noun",
+      "topic": "Weather",
+      "example": "Le vent est froid.",
+      "exampleEnglish": "The wind is cold.",
+      "gender": "m"
+    },
+    {
+      "id": "neige",
+      "french": "la neige",
+      "english": "snow",
+      "kind": "noun",
+      "topic": "Weather",
+      "example": "La neige tombe doucement.",
+      "exampleEnglish": "The snow is falling gently.",
+      "gender": "f"
+    },
+    {
+      "id": "chat",
+      "french": "le chat",
+      "english": "cat",
+      "kind": "noun",
+      "topic": "Animals",
+      "example": "Le chat dort.",
+      "exampleEnglish": "The cat is sleeping.",
+      "gender": "m"
+    },
+    {
+      "id": "chien",
+      "french": "le chien",
+      "english": "dog",
+      "kind": "noun",
+      "topic": "Animals",
+      "example": "Le chien joue dans le parc.",
+      "exampleEnglish": "The dog plays in the park.",
+      "gender": "m"
+    },
+    {
+      "id": "oiseau",
+      "french": "l’oiseau",
+      "english": "bird",
+      "kind": "noun",
+      "topic": "Animals",
+      "example": "Un oiseau chante.",
+      "exampleEnglish": "A bird is singing.",
+      "gender": "m"
+    },
+    {
+      "id": "ami",
+      "french": "un ami; une amie",
+      "english": "friend",
+      "kind": "noun",
+      "topic": "People",
+      "example": "C’est une amie de ma sœur.",
+      "exampleEnglish": "She is a friend of my sister.",
+      "gender": "m/f"
+    },
+    {
+      "id": "famille",
+      "french": "la famille",
+      "english": "family",
+      "kind": "noun",
+      "topic": "People",
+      "example": "Ma famille habite à Lyon.",
+      "exampleEnglish": "My family lives in Lyon.",
+      "gender": "f"
+    },
+    {
+      "id": "enfant",
+      "french": "un enfant; une enfant",
+      "english": "child",
+      "kind": "noun",
+      "topic": "People",
+      "example": "Cet enfant apprend à lire.",
+      "exampleEnglish": "This child is learning to read.",
+      "gender": "m/f"
+    },
+    {
+      "id": "travail",
+      "french": "le travail",
+      "english": "work; job",
+      "kind": "noun",
+      "topic": "Everyday life",
+      "example": "Je vais au travail à vélo.",
+      "exampleEnglish": "I go to work by bike.",
+      "gender": "m"
+    },
+    {
+      "id": "ecole",
+      "french": "l’école",
+      "english": "school",
+      "kind": "noun",
+      "topic": "Everyday life",
+      "example": "L’école est au bout de la rue.",
+      "exampleEnglish": "The school is at the end of the street.",
+      "gender": "f"
+    },
+    {
+      "id": "question",
+      "french": "la question",
+      "english": "question",
+      "kind": "noun",
+      "topic": "Learning",
+      "example": "C’est une bonne question.",
+      "exampleEnglish": "That is a good question.",
+      "gender": "f"
+    },
+    {
+      "id": "reponse",
+      "french": "la réponse",
+      "english": "answer",
+      "kind": "noun",
+      "topic": "Learning",
+      "example": "Je connais la réponse.",
+      "exampleEnglish": "I know the answer.",
+      "gender": "f"
+    },
+    {
+      "id": "mot",
+      "french": "le mot",
+      "english": "word",
+      "kind": "noun",
+      "topic": "Learning",
+      "example": "Que veut dire ce mot ?",
+      "exampleEnglish": "What does this word mean?",
+      "gender": "m"
+    },
+    {
+      "id": "langue",
+      "french": "la langue",
+      "english": "language; tongue",
+      "kind": "noun",
+      "topic": "Learning",
+      "example": "Elle parle trois langues.",
+      "exampleEnglish": "She speaks three languages.",
+      "gender": "f"
+    },
+    {
+      "id": "jour",
+      "french": "le jour",
+      "english": "day",
+      "kind": "noun",
+      "topic": "Time",
+      "example": "Chaque jour est différent.",
+      "exampleEnglish": "Every day is different.",
+      "gender": "m"
+    },
+    {
+      "id": "matin",
+      "french": "le matin",
+      "english": "morning",
+      "kind": "noun",
+      "topic": "Time",
+      "example": "Je lis le matin.",
+      "exampleEnglish": "I read in the morning.",
+      "gender": "m"
+    },
+    {
+      "id": "soir",
+      "french": "le soir",
+      "english": "evening",
+      "kind": "noun",
+      "topic": "Time",
+      "example": "Nous marchons le soir.",
+      "exampleEnglish": "We walk in the evening.",
+      "gender": "m"
+    },
+    {
+      "id": "semaine",
+      "french": "la semaine",
+      "english": "week",
+      "kind": "noun",
+      "topic": "Time",
+      "example": "À la semaine prochaine !",
+      "exampleEnglish": "See you next week!",
+      "gender": "f"
+    },
+    {
+      "id": "temps",
+      "french": "le temps",
+      "english": "time; weather",
+      "kind": "noun",
+      "topic": "Time",
+      "example": "Je n’ai pas beaucoup de temps.",
+      "exampleEnglish": "I don’t have much time.",
+      "gender": "m"
+    },
+    {
+      "id": "rue",
+      "french": "la rue",
+      "english": "street",
+      "kind": "noun",
+      "topic": "Places",
+      "example": "Cette rue est très animée.",
+      "exampleEnglish": "This street is very lively.",
+      "gender": "f"
+    },
+    {
+      "id": "gare",
+      "french": "la gare",
+      "english": "train station",
+      "kind": "noun",
+      "topic": "Travel",
+      "example": "La gare est à dix minutes.",
+      "exampleEnglish": "The station is ten minutes away.",
+      "gender": "f"
+    },
+    {
+      "id": "train",
+      "french": "le train",
+      "english": "train",
+      "kind": "noun",
+      "topic": "Travel",
+      "example": "Le train arrive à midi.",
+      "exampleEnglish": "The train arrives at noon.",
+      "gender": "m"
+    },
+    {
+      "id": "billet",
+      "french": "le billet",
+      "english": "ticket; banknote",
+      "kind": "noun",
+      "topic": "Travel",
+      "example": "Un billet pour Paris, s’il vous plaît.",
+      "exampleEnglish": "A ticket to Paris, please.",
+      "gender": "m"
+    },
+    {
+      "id": "chemin",
+      "french": "le chemin",
+      "english": "path; way",
+      "kind": "noun",
+      "topic": "Travel",
+      "example": "C’est le bon chemin.",
+      "exampleEnglish": "This is the right way.",
+      "gender": "m"
+    },
+    {
+      "id": "voyage",
+      "french": "le voyage",
+      "english": "trip; journey",
+      "kind": "noun",
+      "topic": "Travel",
+      "example": "Bon voyage !",
+      "exampleEnglish": "Have a good trip!",
+      "gender": "m"
+    },
+    {
+      "id": "heureux",
+      "french": "heureux",
+      "english": "happy",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Il est heureux ici.",
+      "exampleEnglish": "He is happy here.",
+      "note": "Feminine: heureuse."
+    },
+    {
+      "id": "nouveau",
+      "french": "nouveau",
+      "english": "new",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "C’est un nouveau départ.",
+      "exampleEnglish": "It is a new beginning.",
+      "note": "Feminine: nouvelle. Before a masculine singular vowel: nouvel."
+    },
+    {
+      "id": "petit",
+      "french": "petit",
+      "english": "small; little",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Un petit pas chaque jour.",
+      "exampleEnglish": "A small step every day.",
+      "note": "Feminine: petite."
+    },
+    {
+      "id": "grand",
+      "french": "grand",
+      "english": "big; tall",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Elle habite dans une grande ville.",
+      "exampleEnglish": "She lives in a big city.",
+      "note": "Feminine: grande."
+    },
+    {
+      "id": "beau",
+      "french": "beau",
+      "english": "beautiful",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "C’est un beau jardin.",
+      "exampleEnglish": "It is a beautiful garden.",
+      "note": "Feminine: belle. Before a masculine singular vowel: bel."
+    },
+    {
+      "id": "facile",
+      "french": "facile",
+      "english": "easy",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Cette question est facile.",
+      "exampleEnglish": "This question is easy.",
+      "note": "Same form in the feminine."
+    },
+    {
+      "id": "difficile",
+      "french": "difficile",
+      "english": "difficult",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Ce mot est difficile à prononcer.",
+      "exampleEnglish": "This word is difficult to pronounce.",
+      "note": "Same form in the feminine."
+    },
+    {
+      "id": "important",
+      "french": "important",
+      "english": "important",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "C’est une question importante.",
+      "exampleEnglish": "It is an important question.",
+      "note": "Feminine: importante."
+    },
+    {
+      "id": "pret",
+      "french": "prêt",
+      "english": "ready",
+      "kind": "adjective",
+      "topic": "Useful words",
+      "example": "Nous sommes prêts.",
+      "exampleEnglish": "We are ready.",
+      "note": "Feminine: prête. Plural: prêts / prêtes."
+    },
+    {
+      "id": "ensemble",
+      "french": "ensemble",
+      "english": "together",
+      "kind": "adverb",
+      "topic": "Useful words",
+      "example": "Nous apprenons ensemble.",
+      "exampleEnglish": "We learn together."
+    },
+    {
+      "id": "souvent",
+      "french": "souvent",
+      "english": "often",
+      "kind": "adverb",
+      "topic": "Useful words",
+      "example": "Je viens souvent ici.",
+      "exampleEnglish": "I often come here."
+    },
+    {
+      "id": "demain",
+      "french": "demain",
+      "english": "tomorrow",
+      "kind": "adverb",
+      "topic": "Useful words",
+      "example": "À demain !",
+      "exampleEnglish": "See you tomorrow!"
+    },
+    {
+      "id": "bonjour",
+      "french": "bonjour",
+      "english": "hello; good morning",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Bonjour, comment allez-vous ?",
+      "exampleEnglish": "Hello, how are you?"
+    },
+    {
+      "id": "merci",
+      "french": "merci",
+      "english": "thank you",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Merci pour votre aide.",
+      "exampleEnglish": "Thank you for your help."
+    },
+    {
+      "id": "sil-vous-plait",
+      "french": "s’il vous plaît",
+      "english": "please (formal or plural)",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Un verre d’eau, s’il vous plaît.",
+      "exampleEnglish": "A glass of water, please."
+    },
+    {
+      "id": "a-bientot",
+      "french": "à bientôt",
+      "english": "see you soon",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Merci et à bientôt !",
+      "exampleEnglish": "Thank you and see you soon!"
+    },
+    {
+      "id": "pas-a-pas",
+      "french": "pas à pas",
+      "english": "step by step",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Nous avançons pas à pas.",
+      "exampleEnglish": "We move forward step by step."
+    },
+    {
+      "id": "peut-etre",
+      "french": "peut-être",
+      "english": "perhaps; maybe",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Peut-être demain.",
+      "exampleEnglish": "Perhaps tomorrow."
+    },
+    {
+      "id": "je-ne-sais-pas",
+      "french": "je ne sais pas",
+      "english": "I don’t know",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Je ne sais pas encore.",
+      "exampleEnglish": "I don’t know yet."
+    },
+    {
+      "id": "ca-marche",
+      "french": "ça marche",
+      "english": "that works; OK",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "À neuf heures ? Ça marche !",
+      "exampleEnglish": "At nine? That works!"
+    },
+    {
+      "id": "a-tout-a-lheure",
+      "french": "à tout à l’heure",
+      "english": "see you later (today)",
+      "kind": "phrase",
+      "topic": "Conversations",
+      "example": "Je pars, à tout à l’heure !",
+      "exampleEnglish": "I’m leaving, see you later!"
+    }
+  ]
+}

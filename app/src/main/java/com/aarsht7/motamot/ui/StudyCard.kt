@@ -1,0 +1,176 @@
+package com.aarsht7.motamot.ui
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.aarsht7.motamot.model.Word
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.sign
+
+/** Drag follows the finger exactly. Release velocity projects intent and drives the settle spring. */
+@Composable
+fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Boolean,
+              onReveal: () -> Unit, onRate: (Boolean) -> Unit, onConjugate: () -> Unit,
+              modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val position = remember(word.id) { Animatable(0f) }
+    var dragPosition by remember(word.id) { mutableFloatStateOf(0f) }
+    var dragging by remember(word.id) { mutableStateOf(false) }
+    var committed by remember(word.id) { mutableStateOf(false) }
+    var motion: Job? by remember(word.id) { mutableStateOf(null) }
+    val latestRate by rememberUpdatedState(onRate)
+    val latestReveal by rememberUpdatedState(onReveal)
+    val currentOffset = if(dragging) dragPosition else position.value
+    val shape = RoundedCornerShape(30.dp)
+    BoxWithConstraints(modifier) {
+        val widthPx = constraints.maxWidth.toFloat()
+        val slop = with(density) { 10.dp.toPx() }
+        val gesture = Modifier.pointerInput(word.id, reducedMotion) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = true)
+                motion?.cancel()
+                dragPosition = position.value
+                dragging = true
+                val startX = down.position.x
+                val startY = down.position.y
+                val origin = dragPosition
+                val velocity = VelocityTracker()
+                velocity.addPosition(down.uptimeMillis, down.position)
+                var horizontal = false
+                var cancelled = false
+                var released = false
+                do {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if(change.isConsumed) { cancelled = true; break }
+                    val dx = change.position.x - startX
+                    val dy = change.position.y - startY
+                    velocity.addPosition(change.uptimeMillis, change.position)
+                    if(!horizontal && (abs(dx) > slop || abs(dy) > slop)) {
+                        if(abs(dy) > abs(dx)) { cancelled = true; break }
+                        horizontal = true
+                    }
+                    if(horizontal) { dragPosition = origin + dx; change.consume() }
+                    if(!change.pressed) { released = true; break }
+                } while(true)
+                val releasedAt = dragPosition
+                val speed = if(horizontal && !cancelled) velocity.calculateVelocity().x else 0f
+                val projected = releasedAt + (speed / 1000f) * 0.998f / (1 - 0.998f)
+                val commit = released && !cancelled && horizontal && abs(projected) > widthPx * 0.36f
+                val direction = sign(projected)
+                motion = scope.launch {
+                    position.snapTo(releasedAt)
+                    dragging = false
+                    if(commit && !committed) {
+                        // Keep this card interruptible until it has physically crossed the edge.
+                        if(!reducedMotion) position.animateTo(direction * widthPx * 1.35f,
+                            spring(dampingRatio = 0.85f, stiffness = 550f), initialVelocity = speed)
+                        committed = true
+                        latestRate(direction > 0)
+                    } else {
+                        if(reducedMotion) position.snapTo(0f)
+                        else position.animateTo(0f, spring(dampingRatio = 0.9f, stiffness = 650f), initialVelocity = speed)
+                    }
+                }
+            }
+        }
+        Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 13.dp.toPx(); scaleX = 0.93f; rotationZ = 2f },
+            shape = shape, color = MaterialTheme.colorScheme.surfaceVariant)
+        Surface(Modifier.fillMaxSize().graphicsLayer { translationY = 7.dp.toPx(); scaleX = 0.97f; rotationZ = -1f },
+            shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant))
+        Surface(Modifier.fillMaxSize().testTag("study-card")
+            .graphicsLayer {
+                translationX = if(reducedMotion) 0f else currentOffset
+                rotationZ = if(reducedMotion) 0f else (currentOffset / widthPx * 12f).coerceIn(-16f, 16f)
+                alpha = if(reducedMotion) 1f else (1f - abs(currentOffset) / (widthPx * 4f)).coerceIn(0.55f, 1f)
+            }.then(gesture).semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction("Review again") { latestRate(false); true },
+                    CustomAccessibilityAction("I know it") { latestRate(true); true },
+                )
+            }, shape = shape, shadowElevation = 3.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Eyebrow(if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind)
+                    if(word.kind == "verb") TextButton(onClick = onConjugate,
+                        contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Outlined.AutoStories, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Conjugate", style = MaterialTheme.typography.labelLarge)
+                    } else Spacer(Modifier.height(48.dp))
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
+                    .testTag("reveal-area"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(if(reverse) word.english else word.french, fontFamily = if(reverse) FontFamily.SansSerif else FontFamily.Serif,
+                        fontSize = if((if(reverse) word.english else word.french).length > 15) 34.sp else 44.sp,
+                        lineHeight = 49.sp, letterSpacing = (-0.8).sp, fontWeight = FontWeight.Normal,
+                        textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(18.dp))
+                    if(revealed) Text(if(reverse) word.french else word.english, color = MaterialTheme.colorScheme.primary,
+                        fontSize = 21.sp, lineHeight = 28.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("translation"))
+                    else Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.TouchApp, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Reveal meaning", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                }
+                if(revealed) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(15.dp))
+                    Text(word.example, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(5.dp))
+                    Text(word.exampleEnglish, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if(word.note.isNotEmpty()) Text(word.note, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(14.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Eyebrow(if(reverse) "English" else "French")
+                    Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Eyebrow(if(reverse) "French" else "English")
+                }
+                Spacer(Modifier.height(5.dp))
+            }
+        }
+        if(abs(currentOffset) > slop * 2) Surface(modifier = Modifier.align(Alignment.TopCenter).padding(top = 70.dp)
+            .graphicsLayer { alpha = (abs(currentOffset) / (widthPx * 0.22f)).coerceIn(0f, 1f) },
+            color = if(currentOffset > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+            shape = RoundedCornerShape(14.dp), shadowElevation = 2.dp) {
+            Text(if(currentOffset > 0) "I KNOW IT" else "REVIEW AGAIN", Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.labelLarge, color = if(currentOffset > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        }
+    }
+}

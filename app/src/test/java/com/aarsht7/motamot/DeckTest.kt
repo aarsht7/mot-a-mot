@@ -1,0 +1,35 @@
+package com.aarsht7.motamot
+
+import com.aarsht7.motamot.data.codec
+import com.aarsht7.motamot.model.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+class DeckTest {
+    private fun bundled() = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).validated()
+    @Test fun `bundled cards satisfy the on device contract`() {
+        val deck = bundled()
+        assertEquals(80, deck.words.size)
+        assertEquals(13, deck.words.count { it.kind == "verb" })
+        assertTrue(deck.words.filter { it.kind == "verb" }.all { it.gender == null && it.conjugations.size == 6 })
+        assertEquals("f", deck.words.first { it.id == "eau" }.gender)
+        assertEquals("apprenons", deck.words.first { it.id == "apprendre" }.conjugations["Présent"]?.get(3))
+    }
+    @Test fun `invalid downloaded decks never replace offline data`() {
+        val deck = bundled()
+        assertThrows(IllegalArgumentException::class.java) { deck.copy(schemaVersion = 2).validated() }
+        assertThrows(IllegalArgumentException::class.java) { deck.copy(words = deck.words + deck.words.first()).validated() }
+        assertThrows(IllegalArgumentException::class.java) {
+            deck.copy(words = listOf(deck.words.first().copy(gender = "m"))).validated()
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            deck.copy(words = listOf(deck.words.first().copy(conjugations = mapOf("Présent" to listOf("x"))))).validated()
+        }
+    }
+    @Test fun `backups reject unsupported settings and invalid intervals`() {
+        assertThrows(IllegalArgumentException::class.java) { LearningData(schemaVersion = 99).validated() }
+        assertThrows(IllegalArgumentException::class.java) { LearningData(preferences = Preferences(recallSeconds = -1)).validated() }
+        assertThrows(IllegalArgumentException::class.java) { LearningData(reviews = mapOf("word" to Review(dueAt = -1))).validated() }
+    }
+}

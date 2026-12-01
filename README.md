@@ -1,59 +1,72 @@
-# Mot à Mot — French flashcard swipe website
+# Mot à Mot · Android
 
-A GitHub Pages–compatible, mobile-first flashcard trainer with **over 1,500 distinct French words and phrases**, English meanings, approximate A1–C1 study groups, noun gender, verb conjugations, speech playback and browser-local review progress.
+A quiet daily ritual for learning French, word by word. Native Kotlin and Jetpack Compose, Android 8.0 and later. Works offline, with no account, ads, analytics, Firebase, or Supabase.
 
-## Deploy on GitHub Pages (no server required)
+## Learn
 
-1. Create a new public GitHub repository (for example, `mot-a-mot`).
-2. Upload **all files and folders** from this project, preserving the folder structure, to the repository's `main` branch. (Upload individual unzipped contents, not the `.zip` file.)
-3. Go to **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-4. Open the **Actions** tab and run **Publish French flashcards** if it has not already started. It installs the language library, downloads the CC BY 4.0 learning deck, deduplicates the entries, adds the advanced vocabulary, creates static conjugations and publishes the site.
-5. Your website will be available at `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/` once the deployment workflow succeeds.
+- Think of the meaning, then tap to reveal the English translation and an example sentence.
+- Swipe left to review again in ten minutes. Swipe right when you know it. Recall taking longer than your chosen threshold stays in Learning for tomorrow.
+- Successful fast recalls are spaced at 1, 3, 7, 14, 30 and 60 days. This is a simple scheduling policy, not a calibrated FSRS model or a guarantee of mastery.
+- Recall timing stops at reveal and pauses in the background or while a sheet is open. Listening and conjugation lookup count as help and keep a right swipe in Learning.
+- Undo reverses your last swipe, including its schedule and daily count.
+- Verb cards have a Conjugate control at the top: présent, passé composé, imparfait, futur simple, conditionnel and subjonctif. French verbs have no grammatical gender. Nouns show gender; adjectives include feminine-form notes where useful.
+- Search both languages, choose English → French practice, and check your daily activity and vocabulary progress.
+- Choose system, light or dark appearance, gentler motion, a daily goal, haptics, and optional rating buttons. TalkBack also exposes review actions and displays buttons.
 
-This deploy uses no paid infrastructure, login or API keys. Updating files and pushing to `main` rebuilds the dataset and site. If the GitHub Action initially fails because of temporary upstream downloads, rerun the job.
+The starter deck contains **80 explicitly authored words and phrases**, including **13 verbs with six tenses each**. There are no claimed official CEFR levels. Grammar and examples can still benefit from native-speaker review. Corrections are welcome.
 
-## Run on your computer
+## Build and test
 
-Install Node.js 20+ and then:
+Open the repository in a compatible Android Studio, or install JDK 17, Android SDK platform 36 and build tools 35.0.0. Set `ANDROID_HOME` or a local `sdk.dir` in the ignored `local.properties`.
 
-```bash
-npm install
-npm run build
-npm test
-python3 -m http.server 8000
+```sh
+python3 scripts/validate_deck.py
+./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-Open `http://localhost:8000/`. A development fallback can fetch the cards directly from the upstream repository if `data/cards.json` is absent. It includes only the authored advanced entries if the internet connection is unavailable. **Run the build** to bundle the full 1,500+ cards into the site.
+The checked-in Gradle 8.13 wrapper, AGP 8.13.2, Kotlin 2.2.21 and Compose BOM 2025.10.01 pin the build baseline. Tests cover scheduling, recall timing, deck and backup validation, real Compose reveal/swipe/undo interactions, conjugations and dark mode. UI tests run under Robolectric with native graphics and save screenshots in `app/build/screenshots/`.
 
-## Controls
+Every push to `main` runs these checks in GitHub Actions and uploads test reports, screenshots, and a **development APK**. Development builds use `com.aarsht7.motamot.dev` and are separate from release installations. Their automatically generated debug keys are not a stable public update channel.
 
-- **Tap** a card or press **Space** to reveal its English meaning. The recall timer stops at the first reveal; time spent checking the answer does not penalize you.
-- **Swipe left** (or press ←): Don't know — review sooner.
-- **Swipe right** (or press →): Know it — automatically becomes **Learning** when you took more than 12 seconds to recall (adjustable to 8, 12, 20, or 30 seconds in Settings).
-- Use **Conjugate** in the top right of a verb card to inspect supported conjugations by tense and person.
-- Use **Listen** to hear French with your browser/device's speech synthesis (voice support varies).
-- Filter by level, word type, study mode, or search term. Search will match both languages.
-- Use the settings menu to **export/import** progress when moving devices. There is **no automatic synchronization**; the host cannot see personal progress.
-- Use the **moon/sun toggle** in the top bar to switch dark and light mode (saved on your device).
-- Study the **Learning** tab to revisit cards you knew slowly, or **Don't know** for missed words. Cards remain in the learning categories until a later successful fast recall.
-- On mobile, **only left and right swipes** rate cards. For keyboard access, use ←/→; two accessible rating controls are available to screen readers.
+## GitHub distribution
 
-## Review logic
+GitHub is the public source and distribution channel; the Android app runs on the phone.
 
-Ratings save to `localStorage` (version `motamot-progress-v1`) and determine when a card is due. Don't know (left) → 10 minutes; Learning (slow right) → 1 day; Know it (fast right) → escalating intervals (3, 7, 14, 30, 60 days). The current session does not repeat a card immediately. The **Smart review** queue prioritizes due words, then new words; fully learned not-yet-due cards stay out of the way.
+| Item | Location | How updates work |
+| --- | --- | --- |
+| App | GitHub Releases, signed APK | Settings → Check app updates opens a newer public release. Android asks the user to install it. |
+| Words | `content/deck.json` on `main` | Settings → Update words validates and atomically caches a newer deck version. No APK rebuild is required. |
+| Learning progress | Private app storage | Atomic local saves. Export/restore JSON backups through Android's file picker. |
 
-## About the vocabulary and gender
+Words are fetched only on request, over HTTPS, without an API token. Missing network, malformed decks, oversized files and unsupported schemas leave the offline deck available. Stable IDs preserve schedules when content changes. Public distribution does **not** make personal progress public. Accounts and cross-device sync are a future, separate service.
 
-The 1,500+ source set is an openly licensed **pedagogical collection**, not an official frequency or CEFR-certified list. A1–B2 groups are estimates based on the source chapter, and additional advanced words are assigned B1–C1 by learning usefulness. Grammar labels are heuristic: if a word is preceded by `le/un` it is shown as masculine; `la/une` as feminine; if the form is ambiguous, **Unknown / not verified** is shown. **French verbs do not have grammatical gender.** Words with multiple senses are displayed using source glosses.
+### Publish a release
 
-See [ATTRIBUTION.md](ATTRIBUTION.md) for the original French–English data's CC BY 4.0 licensing and attribution, and the Lefff conjugation data licensing.
+1. Generate a release signing keystore privately using Android Studio's signed APK wizard or `keytool`. Back it up securely; keep the same key for every release. Never commit it.
+2. Set these GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+3. Increase `versionCode` and `versionName` in `app/build.gradle.kts` for every app update. Commit the change, then push a matching tag such as `v0.1.0`.
+4. The release workflow checks the version and secrets, runs tests and lint, builds a signed APK, and publishes it with SHA-256 checksums. Missing signing secrets stop the release; no unsigned APK is published.
 
-## Deploy on Vercel instead of GitHub Pages (optional)
+Public sideloading requires Android's installation consent and may be subject to Android developer-verification requirements for the user's region and device. Check the [official distribution guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution) and [developer verification guidance](https://developer.android.com/developer-verification) before wider distribution.
 
-Vercel's Hobby plan hosts a static site for free for eligible non-commercial personal projects. Connect this repository in Vercel → **New Project**, select **Other** as framework, set **Build Command** to `npm run build:vercel`, and **Output Directory** to `dist` (both are defined in `vercel.json`). The build downloads the licensed vocabulary and emits the JSON files in `data/`. On Vercel the deploy must run `npm install` before building. A default `vercel.app` domain is provided.
+### Update the word deck
 
-**Important:** Vercel is a hosting/deployment platform, not a built-in multi-user progress database. This edition continues to use browser-local storage, including on Vercel. Accounts and cross-device syncing would require a separate authentication and database implementation.
+Edit `content/deck.json`, keep existing IDs stable, increment `version`, run `python3 scripts/validate_deck.py`, and push to `main`. Review French, translation, noun gender, examples and all six-person conjugation tables before publishing. The validator checks structure; it cannot check the truth of a translation. App-side validation allows up to 5,000 words and 2 MiB. Higher limits require an app change.
 
-## Upgrading an existing installation
+## Data and recovery
 
-Replace the previous project files with those in this ZIP (keep the folder structure) and push to `main`. GitHub Pages will redeploy automatically. We intentionally **kept the existing `motamot-progress-v1` localStorage key** so progress on the same browser and site URL is retained. Before switching from GitHub Pages to Vercel, export your progress using Settings → Export, then import it on the new Vercel URL; storage is specific to each website origin.
+Progress is local to this Android app, survives ordinary signed app updates, and is removed when the app is uninstalled or its data is cleared. Android cloud backup is disabled. Use Settings → Export backup before moving phones. Restore replaces local progress after confirmation. The archived website's browser-local backup format is different; Android import does not claim compatibility.
+
+Unreadable progress is copied to a recovery file in private app storage before a fresh session starts. Unknown word IDs in backups remain preserved when decks change. Daily goals count reviews; revisiting the same word is another review.
+
+## Previous version
+
+The complete earlier static website and its history are preserved on [`archive/web-2026-12-01`](https://github.com/aarsht7/mot-a-mot/tree/archive/web-2026-12-01), starting at `fa371fcebcceae9ab57c3d4e0d7a775cdccb32eb`. The Android project replaces the files on `main` with a normal descendant commit; history is not force-pushed.
+
+## Design and contributions
+
+Warm neutral surfaces, a restrained green accent, platform typography, a serif word face, generous touch targets and direct manipulation keep attention on the word. Spring motion follows drag velocity and can be interrupted before a review is committed. Android font scaling and system animation settings are respected; the app adds a gentler-motion preference.
+
+Review changes on a real phone with TalkBack, large text, gesture navigation, a small screen, landscape, offline mode and both themes before a broad release. Automated screenshots do not prove physical-device polish or pronunciation availability.
+
+MIT licensed. See [ATTRIBUTION.md](ATTRIBUTION.md).
