@@ -36,7 +36,12 @@ class AppUiTest {
 
     @Before fun freshProgress() {
         val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
-        ui.waitUntil(15000) { !model.state.value.loading }
+        ui.waitUntil(15000) {
+            // Deck parsing finishes on IO; drain its main-thread continuation in Robolectric.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            !model.state.value.loading
+        }
+        org.junit.Assert.assertNull(model.state.value.error)
         ui.runOnIdle {
             model.importBackup(codec.encodeToString(LearningData(welcomed = true,
                 preferences = Preferences(theme = ThemeMode.LIGHT))))

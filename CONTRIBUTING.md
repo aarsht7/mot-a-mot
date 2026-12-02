@@ -35,6 +35,8 @@ The workflow uses the `TALLY_API_KEY` and `TALLY_FORM_ID` repository secrets. Fo
 
 Keep a permanent signing keystore and a secure backup. Configure these repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Never commit signing keys.
 
+The public certificate fingerprint is pinned in `.github/user-signing-certificate.sha256`; release verification rejects a different signing identity.
+
 Routine work builds Mot à Mot Dev only. Prepare a user APK only after an explicit user-release request: increase `versionCode` and `versionName`, then run **Actions → Prepare user Android release** on `main`, enter the version without `v` and type `PREPARE USER RELEASE`.
 
 The workflow runs tests and release lint, builds and verifies the signed user APK, and attaches `mot-a-mot.apk` and `SHA256SUMS` to an unpublished draft release. Review the APK on a phone, including offline practice, large text, TalkBack, widget resizing and backup restore. Publish the draft only when publication is explicitly requested. Pushing tags does not build or publish a user APK.

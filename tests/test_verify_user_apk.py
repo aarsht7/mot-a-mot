@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import io
 from pathlib import Path
 import unittest
@@ -38,6 +39,20 @@ class UserApkTests(unittest.TestCase):
                         line + "\nSigner #1 certificate DN: CN=Android Debug, O=Android, C=US"]:
             with self.assertRaises(ValueError):
                 verify.signing_fingerprint(invalid)
+
+    def test_signing_identity_must_match_the_apk_keystore_and_permanent_certificate(self):
+        certificate = b"public certificate"
+        fingerprint = hashlib.sha256(certificate).hexdigest()
+        verify.check_signing_identity(fingerprint, certificate, fingerprint.upper() + "\n")
+        for actual, configured, permanent in [
+            ("a" * 64, certificate, fingerprint),
+            (fingerprint, b"different public certificate", fingerprint),
+            (fingerprint, certificate, "b" * 64),
+            (fingerprint, certificate, ""),
+            (fingerprint, certificate, "not a certificate fingerprint"),
+        ]:
+            with self.subTest(actual=actual, permanent=permanent), self.assertRaises(ValueError):
+                verify.check_signing_identity(actual, configured, permanent)
 
 
 if __name__ == "__main__":
