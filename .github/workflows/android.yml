@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    concurrency:
+      group: android-verify-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -34,11 +34,13 @@ jobs:
         run: python3 scripts/check_theme_contrast.py
       - name: Check generated brand vectors
         run: python3 scripts/generate_brand_assets.py --check
+      - name: Test release and download tooling
+        run: python3 -m unittest discover -s tests -v
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - name: Build the Android app
+      - name: Build the development app only
         run: ./gradlew assembleDebug --stacktrace
-      - name: Test and lint the Android app
+      - name: Test and lint the development app
         run: ./gradlew testDebugUnitTest lintDebug --continue --stacktrace
       - name: Export visual review frames
         if: always()
@@ -71,7 +73,13 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+    concurrency:
+      group: motamot-release-data
+      cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: mot-a-mot-development-apk
@@ -83,6 +91,10 @@ jobs:
           cp development-apk/app-debug.apk release-files/mot-a-mot-dev.apk
           cd release-files
           sha256sum mot-a-mot-dev.apk > SHA256SUMS
+      - name: Record download counts before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_downloads.py
       - name: Publish the development prerelease
         shell: bash
         env:
@@ -96,7 +108,9 @@ jobs:
 
           Download **mot-a-mot-dev.apk** to your Android phone and open it to install. No ZIP extraction is needed. The source-code archives are for developers.
 
-          This is the latest development build from a successful Android checks run on main. It installs separately from the release app.
+          This is **Mot à Mot Dev**, the latest development build from successful Android checks on main. It installs separately from the user app and has its own progress.
+
+          Older development APKs remain attached as mot-a-mot-dev-build-ID.apk. Their GitHub download counters are preserved. SHA256SUMS covers the current APK.
 
           Development signing keys can change between builds. If Android refuses an update, export your progress backup before reinstalling, then restore it afterwards.
 
@@ -106,10 +120,23 @@ jobs:
           if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
             # Advance only to a descendant, so an older rerun cannot replace a newer build.
             gh api --method PATCH "repos/$GH_REPO/git/refs/tags/$RELEASE_TAG" -f sha="$SOURCE_SHA" > /dev/null
-            gh release upload "$RELEASE_TAG" release-files/mot-a-mot-dev.apk release-files/SHA256SUMS --clobber
+            RELEASE_ID=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.id')
+            ASSET_ID=$(gh api --paginate "repos/$GH_REPO/releases/$RELEASE_ID/assets?per_page=100" --jq '.[] | select(.name == "mot-a-mot-dev.apk") | .id')
+            if [ -n "$ASSET_ID" ]; then
+              # Rename in place: the original asset ID and download count survive.
+              [[ "$ASSET_ID" =~ ^[0-9]+$ ]]
+              gh api --method PATCH "repos/$GH_REPO/releases/assets/$ASSET_ID" -f name="mot-a-mot-dev-build-$ASSET_ID.apk" -f label="Archived development APK" > /dev/null
+            fi
+            gh release upload "$RELEASE_TAG" release-files/mot-a-mot-dev.apk
+            gh release upload "$RELEASE_TAG" release-files/SHA256SUMS --clobber
             gh release edit "$RELEASE_TAG" --title "Mot à Mot · Development build" --notes-file release-notes.md --prerelease --latest=false
           else
             gh release create "$RELEASE_TAG" release-files/mot-a-mot-dev.apk release-files/SHA256SUMS --target "$SOURCE_SHA" --title "Mot à Mot · Development build" --notes-file release-notes.md --prerelease --latest=false
           fi
 
           printf '[Download development APK](https://github.com/%s/releases/download/%s/mot-a-mot-dev.apk)\n' "$GH_REPO" "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record download counts after publishing
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_downloads.py

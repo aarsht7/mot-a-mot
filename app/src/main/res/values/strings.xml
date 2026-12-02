@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Mot à Mot</string>
     <string name="informal_tag">Informal</string>
     <string name="widget_no_filter_words">No words match these filters.</string>
     <string name="widget_label">Mot à Mot · 15-card practice</string>

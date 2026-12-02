@@ -11,8 +11,8 @@ android {
         applicationId = "com.aarsht7.motamot"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.7.0"
+        versionCode = 9
+        versionName = "0.7.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -27,6 +27,7 @@ android {
         }
     }
     buildTypes {
+        // Development and user builds install side by side and keep separate progress.
         debug { applicationIdSuffix = ".dev"; versionNameSuffix = "-dev" }
         release {
             signingConfig = signingConfigs.getByName("distribution")
