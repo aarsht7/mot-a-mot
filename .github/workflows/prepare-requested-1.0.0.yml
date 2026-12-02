@@ -156,3 +156,44 @@ jobs:
             app/build/screenshots/
             release-verification.json
           if-no-files-found: ignore
+
+  inspect-draft:
+    name: Verify the requested unpublished user release
+    if: github.ref == 'refs/heads/release/1.0.0-preparation' && github.event.head_commit.message == 'Inspect requested 1.0.0 user release draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
+          persist-credentials: false
+      - name: Confirm draft metadata and uploaded asset checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          sys.path.insert(0, 'scripts')
+          from release_downloads import GitHub
+          github = GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
+          releases = github.request('GET', github.root + '/releases?per_page=100')
+          release = next(item for item in releases if item['tag_name'] == 'v1.0.0')
+          assert release['draft'] is True and release['prerelease'] is False
+          assert release['target_commitish'] == '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
+          assets = {asset['name']: asset for asset in release['assets']}
+          assert set(assets) == {'mot-a-mot.apk', 'SHA256SUMS'}
+          apk_sha256 = '1f86d796d1ceb2d3265436dc80cbcfbebed8bdd622b51286a2eab0392b13ae11'
+          expected = {'mot-a-mot.apk': apk_sha256,
+                      'SHA256SUMS': hashlib.sha256((apk_sha256 + '  mot-a-mot.apk\n').encode()).hexdigest()}
+          for name, digest in expected.items():
+              assert assets[name]['state'] == 'uploaded' and assets[name]['size'] > 0
+              assert assets[name]['digest'] == 'sha256:' + digest, 'Uploaded file checksum mismatch: ' + name
+          print('MOTAMOT_DRAFT_VERIFIED ' + json.dumps({
+              'id': release['id'], 'url': release['html_url'], 'tag': release['tag_name'],
+              'draft': release['draft'], 'sourceCommit': release['target_commitish'],
+              'assets': [{key: asset[key] for key in ['id', 'name', 'size', 'digest', 'browser_download_url']}
+                         for asset in release['assets']],
+          }))
+          PY
