@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.aarsht7.motamot.BuildConfig
@@ -45,7 +46,7 @@ private fun SwitchSetting(title: String, detail: String, checked: Boolean, onCha
 fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferences) -> Unit,
                    onExport: () -> Unit, onImport: () -> Unit, onWordsUpdate: () -> Unit,
                    onAppUpdate: () -> Unit, onRelease: () -> Unit, onSource: () -> Unit, onHelp: () -> Unit,
-                   onAddWidget: () -> Unit) {
+                   onAddWidget: () -> Unit, onFeedback: () -> Unit) {
     val p = state.data.preferences
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -112,6 +113,14 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             OutlinedButton(onClick = onAppUpdate, enabled = !state.updating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) { Text("Check app updates") }
             if(state.releaseUrl != null) Button(onClick = onRelease, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing()) {
                 Text("View update"); Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp))
+            }
+        }
+        SettingGroup("Help & feedback") {
+            Text("Help shape Mot à Mot", style = MaterialTheme.typography.titleMedium)
+            Text("Report a problem, suggest words or share an idea. No account needed. The feedback form uses Tally and needs an internet connection.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onFeedback, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing().testTag("open-feedback")) {
+                Text("Send feedback")
             }
         }
         SettingGroup("Mot à Mot") {

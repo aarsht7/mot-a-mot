@@ -60,12 +60,12 @@ android_version
 word_id
 ```
 
-These are optional. They remain empty for an ordinary browser submission. App-side wiring can populate them later through URL parameters; the prepared files do not modify the Android app.
+These are optional. The Android app supplies `app_version`, `deck_version` (when available) and `android_version` through URL parameters. `word_id` remains empty for the general Settings feedback screen. Ordinary browser submissions may leave all four empty. These parameters provide context, not trusted evidence about a report.
 
 2. Type `/recaptcha` immediately before the submit button. This adds a bot check at the form boundary.
 3. Do not use a blanket one-submission-per-person restriction: the same user may need to report another bug later. CAPTCHA reduces spam but does not guarantee that all spam is blocked.
 4. Add a Thank You page. Suggested message: **Thanks — your feedback is waiting for maintainer review.** You can also type `@` and choose **Submission ID** to show the respondent their reference number.
-5. Optionally use the app's cream background `#FAF5E9` and navy accent `#1F3A6D` in the form customization controls.
+5. In Tally's free basic customization controls, use the app's fixed dark palette: background `#0F192B`, text `#F5EDE0`, primary/button `#8AB4E8`, button text `#0F192B`, and cappuccino `#C4A484` where a decorative accent is available. Use surface `#1E2D45` for fields/cards if the controls expose it. Upload [the transparent dark wordmark](brand/wordmark-dark.png) as the form logo. Preview input text, errors and buttons for readable contrast. Keep Tally branding. This setup uses no Pro subscription or custom CSS; the app does not override the hosted form's styling.
 
 ## 3. Publish and record the form ID
 
@@ -186,11 +186,13 @@ Submitted forms cannot start a GitHub job. Only someone with repository write ac
 
 Spam can still clutter the Tally inbox and remains subject to Tally's service limits and fair-use policies. It cannot consume one GitHub Actions run per submission with this configuration. Private-repository Actions usage still counts against the owner's included compute usage; standard hosted runners for public repositories are free under GitHub's current billing rules.
 
-## 12. Add the form link to the Android app later
+## 12. Use the form inside the Android app
 
-Keep the published respondent link from Step 3. It is the only public URL the app needs. The API key belongs in GitHub Secrets and is never needed on the phone.
+The published respondent link is [https://tally.so/r/X5WeyL](https://tally.so/r/X5WeyL), with form ID `X5WeyL`. **Settings → Send feedback** opens this form inside a dedicated Android screen. The native screen always uses Mot à Mot's dark colors, independently of the appearance selected for practice. Set the hosted form's dark appearance in Tally using Step 2. The API key belongs in GitHub Secrets and is never needed on the phone.
 
-Once the form works, app buttons can open it and prefill the optional version/word fields. Adding those buttons is separate Android work; the current app and its existing GitHub contribution links have not been changed by these supplied setup files.
+The screen supports the Android file picker for optional screenshot uploads without storage or camera permissions. It offers retry after a main-page network/HTTP failure and an accessible browser button at all times. Retry starts a fresh GET rather than repeating a submitted form. Rotation retains the current form; leaving the screen or Android reclaiming the process may discard an unfinished draft. External HTTPS links tapped in the form open in the browser. The WebView has no native JavaScript bridge or local-file access and cancels certificate errors.
+
+Automated Android tests check version-only URL context, navigation restrictions, connection errors, retry, browser fallback and file selection/cancellation with synthetic data. They do not submit a live report. Before release, test the actual CAPTCHA, screenshot upload, keyboard, dark styling, TalkBack and large text on a real phone; then review any intentional sample response in Tally before using the import workflow. No form response automatically creates a GitHub issue.
 
 ## Troubleshooting
 

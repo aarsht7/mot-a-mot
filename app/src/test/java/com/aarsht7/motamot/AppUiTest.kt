@@ -50,6 +50,16 @@ class AppUiTest {
         ui.onNodeWithText("apprendre").assertIsDisplayed()
     }
 
+    @Test fun feedbackOpensFromSettingsWithTheDeckVersion() {
+        ui.onNodeWithText("Settings").performClick()
+        ui.onNodeWithTag("open-feedback").performScrollTo().performClick()
+        ui.runOnIdle {
+            val intent = org.robolectric.Shadows.shadowOf(ui.activity).nextStartedActivity
+            org.junit.Assert.assertEquals(FeedbackActivity::class.java.name, intent.component?.className)
+            org.junit.Assert.assertEquals(3, intent.getIntExtra(FeedbackActivity.EXTRA_DECK_VERSION, 0))
+        }
+    }
+
     @Test fun revealSwipeAndUndo() {
         start()
         capture("study-light")

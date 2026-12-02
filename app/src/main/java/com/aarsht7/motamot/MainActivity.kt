@@ -154,6 +154,9 @@ class MainActivity : ComponentActivity() {
                                 vm::updateWords, vm::checkAppUpdate, { state.releaseUrl?.let(::open) }, { open(REPOSITORY_URL) }, { showHelp = true }, {
                                     val requested = runCatching { WidgetUpdates.requestPin(this@MainActivity) }.getOrDefault(false)
                                     if (!requested) vm.message("Long-press your home screen, choose Widgets, then Mot à Mot")
+                                }, onFeedback = {
+                                    startActivity(Intent(this@MainActivity, FeedbackActivity::class.java)
+                                        .putExtra(FeedbackActivity.EXTRA_DECK_VERSION, state.deck?.version ?: 0))
                                 })
                         }
                     }
