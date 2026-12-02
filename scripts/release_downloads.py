@@ -91,7 +91,15 @@ def channel_for(tag):
 def snapshot(client):
     """Fetch every asset page, including APKs beyond the first 30/100 assets."""
     assets = []
-    for release in client.pages(client.root + "/releases"):
+    releases = list(client.pages(client.root + "/releases"))
+    # A newly published stable release can be absent from the cached list.
+    try:
+        releases.append(client.request("GET", client.root + "/releases/latest"))
+    except APIError as error:
+        if error.status != 404:
+            raise
+    # Prefer the latest endpoint over an older draft entry for the same ID.
+    for release in {item["id"]: item for item in releases}.values():
         channel = channel_for(release["tag_name"])
         if release["draft"] or channel is None:
             continue

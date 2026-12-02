@@ -82,6 +82,8 @@ class CounterTests(unittest.TestCase):
 
             def request(self, method, path, payload=None):
                 self.calls.append(path)
+                if path == self.root + "/releases/latest":
+                    return {"id": 201, "tag_name": "v1.0.0", "draft": False}
                 if path == self.root + "/releases?per_page=100&page=1":
                     return [{"id": n, "tag_name": f"unrelated-{n}", "draft": False} for n in range(100)]
                 if path == self.root + "/releases?per_page=100&page=2":
@@ -101,6 +103,56 @@ class CounterTests(unittest.TestCase):
         data = downloads.merge(None, downloads.snapshot(client), NOW)
         self.assertEqual({"development": 102, "user": 3, "all": 105}, data["totals"])
         self.assertEqual(102, len(data["assets"]))
+        self.assertEqual(1, client.calls.count(client.root + "/releases/201/assets?per_page=100&page=1"))
+
+    def test_latest_user_release_is_counted_when_the_release_index_is_stale(self):
+        class StaleIndex:
+            root = "/repos/example/project"
+
+            def __init__(self, include_draft):
+                self.include_draft = include_draft
+
+            def pages(self, path):
+                if path == self.root + "/releases":
+                    yield {"id": 10, "tag_name": "dev-latest", "draft": False}
+                    if self.include_draft:
+                        yield {"id": 20, "tag_name": "v1.0.0", "draft": True}
+                elif path == self.root + "/releases/10/assets":
+                    yield {"id": 1, "name": "mot-a-mot-dev.apk", "created_at": NOW, "download_count": 2}
+                elif path == self.root + "/releases/20/assets":
+                    yield {"id": 2, "name": "mot-a-mot.apk", "created_at": NOW, "download_count": 7}
+                else:
+                    raise AssertionError(path)
+
+            def request(self, method, path, payload=None):
+                self_path = self.root + "/releases/latest"
+                if method != "GET" or path != self_path:
+                    raise AssertionError((method, path))
+                return {"id": 20, "tag_name": "v1.0.0", "draft": False}
+
+        for include_draft in [False, True]:
+            with self.subTest(stale_draft=include_draft):
+                data = downloads.merge(None, downloads.snapshot(StaleIndex(include_draft)), NOW)
+                self.assertEqual({"development": 2, "user": 7, "all": 9}, data["totals"])
+                self.assertEqual({"dev-latest", "v1.0.0"}, {item["release"] for item in data["assets"]})
+
+    def test_no_stable_release_is_allowed_but_latest_lookup_errors_abort(self):
+        class NoLatest:
+            root = "/repos/example/project"
+
+            def __init__(self, status):
+                self.status = status
+
+            def pages(self, path):
+                return iter(())
+
+            def request(self, *args):
+                raise downloads.APIError(self.status)
+
+        self.assertEqual([], downloads.snapshot(NoLatest(404)))
+        for status in [403, 500]:
+            with self.subTest(status=status), self.assertRaises(downloads.APIError):
+                downloads.snapshot(NoLatest(status))
 
     def test_partial_snapshot_failure_makes_no_write(self):
         class Failing:
@@ -109,6 +161,8 @@ class CounterTests(unittest.TestCase):
             def request(self, method, path, payload=None):
                 if method != "GET":
                     raise AssertionError("Must not write a partial snapshot")
+                if path.endswith("/releases/latest"):
+                    raise downloads.APIError(404)
                 if "/git/ref/" in path:
                     return {"object": {"sha": "head"}}
                 if "/contents/" in path:
@@ -151,6 +205,8 @@ class CounterTests(unittest.TestCase):
                     yield {"id": 1, "name": "current.apk", "created_at": NOW, "download_count": 5}
 
             def request(self, method, path, payload=None):
+                if method == "GET" and path.endswith("/releases/latest"):
+                    raise downloads.APIError(404)
                 if method == "GET" and "/git/ref/" in path:
                     return {"object": {"sha": self.main}}
                 if method == "GET" and "/contents/" in path:
