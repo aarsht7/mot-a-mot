@@ -178,8 +178,25 @@ jobs:
           sys.path.insert(0, 'scripts')
           from release_downloads import GitHub
           github = GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
-          releases = github.request('GET', github.root + '/releases?per_page=100')
-          release = next(item for item in releases if item['tag_name'] == 'v1.0.0')
+          releases = github.request('GET', github.root + '/releases?per_page=20&page=1')
+          print('MOTAMOT_RELEASE_LIST ' + json.dumps([
+              {key: item[key] for key in ['id', 'tag_name', 'name', 'draft', 'html_url']} for item in releases
+          ]))
+          matches = [item for item in releases if item['tag_name'] == 'v1.0.0']
+          if matches:
+              release = matches[0]
+          else:
+              import subprocess
+              result = subprocess.run([
+                  'gh', 'release', 'view', 'v1.0.0', '--repo', os.environ['GITHUB_REPOSITORY'],
+                  '--json', 'databaseId,tagName,isDraft,url,assets,targetCommitish,name',
+              ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              if result.returncode:
+                  print('Draft lookup result: ' + result.stderr[:1000])
+                  raise SystemExit('The completed draft upload is not visible to this token.')
+              metadata = json.loads(result.stdout)
+              print('MOTAMOT_DRAFT_LOOKUP ' + json.dumps(metadata))
+              release = github.request('GET', github.root + '/releases/' + str(metadata['databaseId']))
           assert release['draft'] is True and release['prerelease'] is False
           assert release['target_commitish'] == '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
           assets = {asset['name']: asset for asset in release['assets']}
