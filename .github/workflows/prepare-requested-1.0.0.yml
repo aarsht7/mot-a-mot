@@ -1,4 +1,4 @@
-name: Prepare requested 1.0.0 user release candidate
+name: Publish requested Mot à Mot 1.0.0
 on:
   push:
     branches: ['release/1.0.0-preparation']
@@ -6,211 +6,94 @@ on:
 permissions:
   contents: read
 jobs:
-  release:
-    if: github.ref == 'refs/heads/release/1.0.0-preparation' && github.event.head_commit.message == 'Prepare requested 1.0.0 user release candidate'
+  publish:
+    if: github.ref == 'refs/heads/release/1.0.0-preparation' && github.event.head_commit.message == 'Publish requested Mot à Mot 1.0.0 release'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency:
       group: motamot-release-data
       cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MOTAMOT_RELEASE_TAG: v1.0.0
+      MOTAMOT_SOURCE_SHA: 82cc0a2e09b29e72cc17800cc7b844c5e503ca9c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
-      - name: Check explicit user release version and signing configuration
-        env:
-          VERSION: '1.0.0'
-          GH_TOKEN: ${{ github.token }}
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify the preparation history and tested app are on main
         run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          git merge-base --is-ancestor "$MOTAMOT_SOURCE_SHA" HEAD
+          git diff --exit-code "$MOTAMOT_SOURCE_SHA" HEAD -- app content gradle gradle.properties build.gradle.kts settings.gradle.kts
           python3 scripts/validate_deck.py
-          python3 scripts/check_theme_contrast.py
-          python3 scripts/generate_brand_assets.py --check
-          python3 - <<'PY'
-          import base64, os, pathlib, re, sys
-          sys.path.insert(0, 'scripts')
-          from release_downloads import APIError, GitHub
-          from verify_user_apk import normalize_signing_secret
-          version = re.search(r'versionName = "([^"]+)"', pathlib.Path('app/build.gradle.kts').read_text()).group(1)
-          assert re.fullmatch(r'\d+\.\d+\.\d+', os.environ['VERSION']), 'Use a stable x.y.z version'
-          assert os.environ['VERSION'] == version, 'Requested version must match Android versionName'
-          github = GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
-          for endpoint in [f'/git/ref/tags/v{version}', f'/releases/tags/v{version}']:
-              try:
-                  github.request('GET', github.root + endpoint)
-              except APIError as error:
-                  if error.status != 404:
-                      raise
-              else:
-                  raise SystemExit('This version already has a tag or draft/release. Review it instead of replacing it.')
-          for key in ['KEYSTORE', 'STORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']:
-              assert os.environ.get(key), f'Missing release signing secret: {key}'
-          credentials = {target: normalize_signing_secret(os.environ[source]) for target, source in {
-              'ANDROID_KEYSTORE_PASSWORD': 'STORE_PASSWORD',
-              'ANDROID_KEY_ALIAS': 'KEY_ALIAS',
-              'ANDROID_KEY_PASSWORD': 'KEY_PASSWORD',
-          }.items()}
-          for value in credentials.values():
-              print('::add-mask::' + value.replace('%', '%25'))
-          destination = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mot-a-mot-user.jks'
-          destination.write_bytes(base64.b64decode(''.join(os.environ['KEYSTORE'].split()), validate=True))
-          destination.chmod(0o600)
-          with open(os.environ['GITHUB_ENV'], 'a') as output:
-              output.write(f'RELEASE_TAG=v{version}\n')
-              for key, value in credentials.items():
-                  output.write(f'{key}={value}\n')
-          PY
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-          problem-matcher: true
-      - name: Verify configured permanent signing key
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
+      - name: Verify the existing release and unchanged uploaded APK
+        id: preflight
         run: |
           python3 - <<'PY'
-          import hashlib, os, pathlib, subprocess, sys
-          sys.path.insert(0, 'scripts')
-          from verify_user_apk import check_signing_identity
-          certificate = subprocess.check_output([
-              'keytool', '-exportcert', '-keystore', os.environ['ANDROID_KEYSTORE_PATH'],
-              '-alias', os.environ['ANDROID_KEY_ALIAS'], '-storepass:env', 'ANDROID_KEYSTORE_PASSWORD',
-          ], stderr=subprocess.PIPE)
-          fingerprint = hashlib.sha256(certificate).hexdigest()
-          check_signing_identity(fingerprint, certificate,
-                                 pathlib.Path('.github/user-signing-certificate.sha256').read_text())
-          print('Configured signing certificate matches the permanent Mot à Mot user-release key.')
-          PY
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          packages: platform-tools
-          log-accepted-android-sdk-licenses: false
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-provider: basic
-      - name: Test release and download tooling
-        run: python3 -m unittest discover -s tests -v
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - name: Verify and build the explicitly requested user release
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
-        run: GITHUB_SHA='82cc0a2e09b29e72cc17800cc7b844c5e503ca9c' ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
-      - name: Prepare user release files
-        run: |
-          mkdir release-files
-          cp app/build/outputs/apk/release/app-release.apk release-files/mot-a-mot.apk
-          cd release-files
-          sha256sum mot-a-mot.apk > SHA256SUMS
-      - name: Verify the production APK and permanent signing certificate
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
-        run: GITHUB_SHA='82cc0a2e09b29e72cc17800cc7b844c5e503ca9c' python3 scripts/verify_user_apk.py release-files/mot-a-mot.apk
-      - name: Prepare release notes with verified build details
-        env:
-          VERSION: '1.0.0'
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib
-          version = os.environ['VERSION']
-          verification = json.loads(pathlib.Path('release-verification.json').read_text())
-          notes = pathlib.Path(f'docs/releases/{version}.md').read_text()
-          notes += f"\nSource commit: {verification['sourceCommit']}\n"
-          notes += f"\nAPK SHA-256: {verification['apkSha256']}\n"
-          notes += f"\nSigning certificate SHA-256: {verification['signingCertificateSha256']}\n"
-          pathlib.Path('release-notes.md').write_text(notes)
-          PY
-      - name: Record download counts before publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_downloads.py
-      - name: Attach the signed user APK to an unpublished draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SOURCE_SHA: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
-        run: |
-          gh release create "$RELEASE_TAG" release-files/mot-a-mot.apk release-files/SHA256SUMS --target "$SOURCE_SHA" --draft --notes-file release-notes.md --title "Mot à Mot $RELEASE_TAG"
-          printf 'Prepared unpublished draft: https://github.com/%s/releases\n' "$GH_REPO" >> "$GITHUB_STEP_SUMMARY"
-      - name: Record download counts after publishing
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_downloads.py
-      - name: Remove temporary user signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/mot-a-mot-user.jks"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: user-release-checks
-          path: |
-            app/build/reports/
-            app/build/test-results/
-            app/build/screenshots/
-            release-verification.json
-          if-no-files-found: ignore
-
-  inspect-draft:
-    name: Verify the requested unpublished user release
-    if: github.ref == 'refs/heads/release/1.0.0-preparation' && github.event.head_commit.message == 'Inspect requested 1.0.0 user release draft'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
-          persist-credentials: false
-      - name: Confirm draft metadata and uploaded asset checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, os, sys
+          import json, os, pathlib, sys
           sys.path.insert(0, 'scripts')
           from release_downloads import GitHub
           github = GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
-          releases = github.request('GET', github.root + '/releases?per_page=20&page=1')
-          print('MOTAMOT_RELEASE_LIST ' + json.dumps([
-              {key: item[key] for key in ['id', 'tag_name', 'name', 'draft', 'html_url']} for item in releases
-          ]))
-          matches = [item for item in releases if item['tag_name'] == 'v1.0.0']
-          if matches:
-              release = matches[0]
-          else:
-              import subprocess
-              result = subprocess.run([
-                  'gh', 'release', 'view', 'v1.0.0', '--repo', os.environ['GITHUB_REPOSITORY'],
-                  '--json', 'databaseId,tagName,isDraft,url,assets,targetCommitish,name',
-              ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-              if result.returncode:
-                  print('Draft lookup result: ' + result.stderr[:1000])
-                  raise SystemExit('The completed draft upload is not visible to this token.')
-              metadata = json.loads(result.stdout)
-              print('MOTAMOT_DRAFT_LOOKUP ' + json.dumps(metadata))
-              release = github.request('GET', github.root + '/releases/' + str(metadata['databaseId']))
-          assert release['draft'] is True and release['prerelease'] is False
-          assert release['target_commitish'] == '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
+          release = github.request('GET', github.root + '/releases/466614476')
+          assert release['tag_name'] == os.environ['MOTAMOT_RELEASE_TAG']
+          assert release['target_commitish'] == os.environ['MOTAMOT_SOURCE_SHA']
+          assert release['prerelease'] is False
+          build = github.request('GET', github.root + '/actions/runs/46927699762')
+          assert build['conclusion'] == 'success' and build['head_sha'] == 'f11b747b22ff21738fb5681892a89cc6ea27883f'
+          assert pathlib.Path('.github/user-signing-certificate.sha256').read_text().strip() == 'c9ca3d83795d6c127f3480c8f1500a54c47b700c62d74cf95e111f66b8de47a9'
+          expected = {
+              'mot-a-mot.apk': (823164932, 2276682, 'sha256:1f86d796d1ceb2d3265436dc80cbcfbebed8bdd622b51286a2eab0392b13ae11'),
+              'SHA256SUMS': (823164925, 80, 'sha256:96903350320f370a5ed2140bd21046b076d8743fe8ea41d0a17a5fa6b889d269'),
+          }
           assets = {asset['name']: asset for asset in release['assets']}
-          assert set(assets) == {'mot-a-mot.apk', 'SHA256SUMS'}
-          apk_sha256 = '1f86d796d1ceb2d3265436dc80cbcfbebed8bdd622b51286a2eab0392b13ae11'
-          expected = {'mot-a-mot.apk': apk_sha256,
-                      'SHA256SUMS': hashlib.sha256((apk_sha256 + '  mot-a-mot.apk\n').encode()).hexdigest()}
-          for name, digest in expected.items():
-              assert assets[name]['state'] == 'uploaded' and assets[name]['size'] > 0
-              assert assets[name]['digest'] == 'sha256:' + digest, 'Uploaded file checksum mismatch: ' + name
-          print('MOTAMOT_DRAFT_VERIFIED ' + json.dumps({
-              'id': release['id'], 'url': release['html_url'], 'tag': release['tag_name'],
-              'draft': release['draft'], 'sourceCommit': release['target_commitish'],
-              'assets': [{key: asset[key] for key in ['id', 'name', 'size', 'digest', 'browser_download_url']}
-                         for asset in release['assets']],
+          assert set(assets) == set(expected)
+          for name, (identifier, size, digest) in expected.items():
+              asset = assets[name]
+              assert (asset['id'], asset['size'], asset['digest']) == (identifier, size, digest)
+              assert asset['state'] == 'uploaded'
+          development = github.request('GET', github.root + '/releases/465482537')
+          assert {822157287, 822578825, 823040097} <= {asset['id'] for asset in development['assets']}
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('needs-publication=' + str(release['draft']).lower() + '\n')
+          print('The original verified APK, checksum and development assets are intact.')
+          PY
+      - name: Preserve cumulative download counts before publication
+        run: python3 scripts/release_downloads.py
+      - name: Publish the explicitly requested user release
+        if: steps.preflight.outputs.needs-publication == 'true'
+        run: gh release edit "$MOTAMOT_RELEASE_TAG" --draft=false --latest
+      - name: Verify the stable release and unchanged APK asset
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'scripts')
+          from release_downloads import GitHub
+          github = GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
+          release = github.request('GET', github.root + '/releases/466614476')
+          latest = github.request('GET', github.root + '/releases/latest')
+          assert release['draft'] is False and release['prerelease'] is False and release['published_at']
+          assert latest['id'] == release['id'] and release['tag_name'] == os.environ['MOTAMOT_RELEASE_TAG']
+          assert release['target_commitish'] == os.environ['MOTAMOT_SOURCE_SHA']
+          apk = next(asset for asset in release['assets'] if asset['name'] == 'mot-a-mot.apk')
+          assert apk['id'] == 823164932 and apk['digest'] == 'sha256:1f86d796d1ceb2d3265436dc80cbcfbebed8bdd622b51286a2eab0392b13ae11'
+          tag = github.request('GET', github.root + '/git/ref/tags/v1.0.0')['object']
+          if tag['type'] == 'tag':
+              tag = github.request('GET', github.root + '/git/tags/' + tag['sha'])['object']
+          assert tag['type'] == 'commit' and tag['sha'] == os.environ['MOTAMOT_SOURCE_SHA']
+          print('MOTAMOT_RELEASE_PUBLISHED ' + json.dumps({
+              'id': release['id'], 'tag': release['tag_name'], 'draft': release['draft'],
+              'url': release['html_url'], 'sourceCommit': release['target_commitish'],
+              'apkUrl': apk['browser_download_url'], 'apkSha256': apk['digest'],
           }))
           PY
+      - name: Record user and development download totals after publication
+        run: python3 scripts/release_downloads.py
+      - name: Delete the fully merged preparation branch with a lease
+        run: |
+          git -c credential.helper='!gh auth git-credential' push --force-with-lease="refs/heads/release/1.0.0-preparation:$GITHUB_SHA" origin :refs/heads/release/1.0.0-preparation
