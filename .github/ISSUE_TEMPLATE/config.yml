@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Vocabulary contribution guide
+  - name: Send feedback without a GitHub account
+    url: https://tally.so/r/X5WeyL
+    about: Report bugs, suggest words or share an idea.
+  - name: Contribution guide
     url: https://github.com/aarsht7/mot-a-mot/blob/main/CONTRIBUTING.md
-    about: See how suggestions become reviewed learning cards, including the complete word format.
+    about: How to contribute code, word suggestions and fixes.

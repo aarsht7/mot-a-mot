@@ -1,73 +1,38 @@
-# Contributing vocabulary
+# Contributing
 
-You can help without editing code or preparing JSON. Suggest words, verbs or short sentences; maintainers turn reviewed suggestions into complete learning cards.
+## Bugs, ideas and word suggestions
 
-## The easiest route
+Use **Settings → Send feedback** in the app or the [feedback form](https://tally.so/r/X5WeyL). No account is needed. Keep personal information out of Summary and Details, which may be published after review; optional email and screenshots stay in the maintainer's feedback inbox.
 
-Open [Suggest words (quick list)](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) and paste one English–French pair per line:
+GitHub users can also open an issue or use the [quick word list](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) or [detailed word form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml).
+
+For a quick suggestion, write one pair per line:
 
 ```text
 umbrella | un parapluie
 to choose | choisir
-See you tomorrow! | À demain !
 ```
 
-Only the list is required. Topic, context, suggested A1–C2 level and reference links are optional. For a mixed batch, add any level suggestions beside the individual pairs. If a translation is uncertain, mention that in the notes. Include a noun's article if you know it. A small topical batch is easiest to review. Search existing words and issues when convenient; maintainers also check duplicates.
+## Code changes
 
-For a single entry with grammar and examples, use [Suggest a word with details](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml). The form asks for French, English, word type, topic, noun gender or Not a noun, and a translated example. It also offers fields for practice level, conjugations, usage notes, references and a suggested ID. You may leave uncertain levels and verb forms for maintainers to complete.
+Keep pull requests focused and describe what changed and how it was checked. Follow the [build instructions](README.md#build). Check UI changes on a phone in both themes, with large text and TalkBack.
 
-Both GitHub routes require a GitHub account and access to this repository. For a private repository, only people with access can use its issue forms; for a public repository, issue contents are public. Suggestions are proposals: submitting an issue does not change the app's deck.
+## Vocabulary changes
 
-## Without a GitHub account
+Edit `content/deck.json`. Keep existing IDs stable, check for duplicates and increment the deck `version` for every published update. Include the meaning, word type, topic and a translated example. Nouns need gender; verbs need all six tense tables. A1–C2 labels are editorial difficulty estimates. Use original examples or material you have permission to reuse.
 
-Open **Settings → Send feedback** in the app, or use the [public feedback form](https://tally.so/r/X5WeyL) in a browser. Choose **Bug report**, **Words or correction**, or **Feature suggestion**. No GitHub or Tally account is needed to submit. Feedback requires an internet connection. Keep personal information out of Summary and Details, which may be published after review; optional contact and screenshot fields remain in the maintainer's Tally inbox.
+Run `python3 scripts/validate_deck.py`. Maintainers review suggestions before they reach the app.
 
-The app adds only app, word-deck and Android versions to the form URL. Maintainers can manually import reviewed submissions into GitHub issues. The [Tally feedback setup guide](docs/feedback-setup.md) describes the form and the **Import reviewed Tally feedback** workflow. Imports are limited to ten selected submission IDs per run and skip reports already imported. The workflow never publishes vocabulary automatically. The existing GitHub forms remain available. Practising, downloading words and storing progress in Mot à Mot do not require an account.
+## Maintainers
 
-## Maintainer review and publication
+### Feedback
 
-1. Check whether the word and intended meaning already exist in `content/deck.json`. Avoid duplicate entries; keep existing IDs stable. Never reuse an ID for an unrelated meaning.
-2. Verify the French, English sense, spelling and accents. The deck language is `fr-FR`; record useful regional or register differences in `note`.
-3. Add the word type and topic. For nouns, verify the article and gender. For adjectives, add feminine-form or agreement notes where helpful. Do not assign grammatical gender to verbs.
-4. Write a short, natural French example and a faithful English translation. Use original examples or material whose reuse is permitted, and retain relevant attribution. Assign an editorial A1–C2 level to this meaning and example using the [word-level guidance](docs/word-levels.md); do not label it as officially certified.
-5. For a verb, complete and check all six tenses and all six subject forms. An incomplete suggestion can remain open until it is ready.
-6. Add the completed entry in a pull request, increment the deck's `version`, and run `python3 scripts/validate_deck.py`. The validator checks structure, not the truth of a translation; language review is still required.
-7. Merge the reviewed change to `main` and link the change from the original suggestion. Users fetch the new content through **Settings → Update words**. A vocabulary-only change does not require a new APK.
+Review submissions in Tally, then use **Actions → Import reviewed Tally feedback** on `main`: `list` shows submission IDs, `preview` validates selected reports, and `import` creates issues. Review report text for private information before importing. Each run accepts at most ten IDs. Contact and attachment fields are excluded from issues.
 
-## Complete published entry format
+The workflow uses the `TALLY_API_KEY` and `TALLY_FORM_ID` repository secrets. Form submissions do not automatically start workflows or create issues.
 
-Contributors using the quick form do not need to supply this structure. It is the contract maintainers must satisfy before publication.
+### Signed APK releases
 
-| Field | Requirement |
-| --- | --- |
-| `id` | Unique, stable, 1–80 lowercase ASCII letters, digits or hyphens. |
-| `french` | Required nonblank display text, at most 500 characters. Include the article for nouns and the infinitive for verbs. |
-| `english` | Required nonblank translation for this sense, at most 500 characters. |
-| `kind` | Exactly `noun`, `verb`, `adjective`, `adverb` or `phrase`. |
-| `level` | Required for published entries: exactly `A1`, `A2`, `B1`, `B2`, `C1` or `C2`. An editorial difficulty estimate for this meaning and example. |
-| `gender` | For nouns, exactly `m`, `f` or `m/f`. Omit or set to `null` for other word types. |
-| `topic` | Required nonblank topic, at most 500 characters. |
-| `example` | Required nonblank French example, at most 500 characters. |
-| `exampleEnglish` | Required nonblank English translation of that example, at most 500 characters. |
-| `note` | Optional usage/grammar note, at most 1,000 characters. |
-| `conjugations` | For verbs, all six supported tense keys, each with six nonblank strings of at most 160 characters. Omit or use `{}` for other word types. |
+Keep a permanent signing keystore and a secure backup. Configure these repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Never commit signing keys.
 
-The six verb tense keys are **Présent**, **Passé composé**, **Imparfait**, **Futur simple**, **Conditionnel** and **Subjonctif**. Every array uses **je/j’, tu, il/elle/on, nous, vous, ils/elles** order. Store the conjugated verb form without its subject pronoun; include the auxiliary in compound tenses and reflexive pronouns where applicable. Put agreement explanations in `note` rather than silently dropping them.
-
-Example noun entry:
-
-```json
-{
-  "id": "parapluie",
-  "french": "un parapluie",
-  "english": "an umbrella",
-  "kind": "noun",
-  "level": "A2",
-  "gender": "m",
-  "topic": "Everyday objects",
-  "example": "Je prends un parapluie parce qu’il pleut.",
-  "exampleEnglish": "I am taking an umbrella because it is raining."
-}
-```
-
-Do not duplicate this example if the same entry is already present. The complete file retains `schemaVersion: 1` and `language: "fr-FR"`; `version` is a positive integer incremented for each published deck update. The deck must contain 1–5,000 words and stay within the app's 2 MiB download limit.
+Increase `versionCode` and `versionName` in `app/build.gradle.kts`, then push a `v<versionName>` tag. The signed-release workflow runs tests and lint and publishes the APK with its checksum.
