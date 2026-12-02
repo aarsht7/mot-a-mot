@@ -1,0 +1,54 @@
+name: Import reviewed Tally feedback
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'list = IDs and timestamps; preview = validate selected IDs; import = create issues'
+        required: true
+        type: choice
+        default: list
+        options:
+          - list
+          - preview
+          - import
+      submission_ids:
+        description: 'Reviewed Tally submission IDs, separated by spaces or commas (maximum 10)'
+        required: false
+        type: string
+      list_page:
+        description: 'Page of 25 completed submissions to list; ignored for preview/import'
+        required: true
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: tally-feedback-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import the selected reviewed submissions
+        env:
+          TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
+          TALLY_FORM_ID: ${{ secrets.TALLY_FORM_ID || vars.TALLY_FORM_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SUBMISSION_IDS: ${{ inputs.submission_ids }}
+          OPERATION: ${{ inputs.operation }}
+          LIST_PAGE: ${{ inputs.list_page }}
+        run: python3 scripts/import_tally_feedback.py

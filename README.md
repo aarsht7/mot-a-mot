@@ -47,7 +47,7 @@ Level labels are editorial estimates for the particular meaning and example, rat
 
 Use the [quick word suggestion form](https://github.com/aarsht7/mot-a-mot/issues/new?template=01-word-suggestions.yml) for one or several `English | French` pairs. Only the list is required; maintainers add and verify grammar, examples and conjugations. Use the [detailed entry form](https://github.com/aarsht7/mot-a-mot/issues/new?template=02-detailed-word.yml) if you already have those details. These GitHub forms require an account and repository access; issues become public if the repository is public. Suggestions are reviewed before they enter the deck.
 
-Contribution intake currently uses GitHub issue forms only. Direct suggestions from the app are deferred. See [the contribution guide](CONTRIBUTING.md) for the complete published-word format, including the suggested level.
+Maintainers can also configure account-free Tally intake and use the manual **Import reviewed Tally feedback** workflow to turn selected, reviewed submissions into GitHub issues. See [the feedback setup guide](docs/feedback-setup.md). Raw form submissions do not trigger GitHub jobs; contact and attachment fields are excluded from imported issues. The app's form shortcut still needs a published respondent URL. See [the contribution guide](CONTRIBUTING.md) for the complete published-word format, including the suggested level.
 
 ## Practise on your home screen
 

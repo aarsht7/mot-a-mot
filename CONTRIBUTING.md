@@ -20,7 +20,7 @@ Both GitHub routes require a GitHub account and access to this repository. For a
 
 ## Without a GitHub account
 
-GitHub issue forms are the only contribution route for now. Account-free suggestions from the app are deferred. Practising, downloading words and storing progress in Mot à Mot do not require an account.
+Maintainers can collect account-free bug reports, word suggestions and ideas through a published Tally form, then manually import reviewed submissions into GitHub issues. The [Tally feedback setup guide](docs/feedback-setup.md) describes the form and the **Import reviewed Tally feedback** workflow. Imports are limited to ten selected submission IDs per run, preserve private contact/attachment fields in Tally, and skip reports already imported. The workflow never publishes vocabulary automatically. A public form link and an in-app shortcut still need to be configured; the existing GitHub forms remain available. Practising, downloading words and storing progress in Mot à Mot do not require an account.
 
 ## Maintainer review and publication
 

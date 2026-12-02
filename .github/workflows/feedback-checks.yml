@@ -1,0 +1,63 @@
+name: Feedback importer checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-tally-feedback.yml'
+      - '.github/workflows/feedback-checks.yml'
+      - 'scripts/import_tally_feedback.py'
+      - 'tests/test_import_tally_feedback.py'
+  pull_request:
+    paths:
+      - '.github/workflows/import-tally-feedback.yml'
+      - '.github/workflows/feedback-checks.yml'
+      - 'scripts/import_tally_feedback.py'
+      - 'tests/test_import_tally_feedback.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feedback-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test the feedback importer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline tests with synthetic submissions
+        run: python3 -m unittest discover -s tests -p test_import_tally_feedback.py -v
+
+  connection:
+    name: Check the Tally connection without importing
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read one submission page without creating issues
+        env:
+          TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
+          TALLY_FORM_ID: ${{ secrets.TALLY_FORM_ID || vars.TALLY_FORM_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          OPERATION: list
+          LIST_PAGE: '1'
+        run: python3 scripts/import_tally_feedback.py
