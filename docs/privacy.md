@@ -14,7 +14,7 @@ Pronunciation uses the speech service selected on your phone. That service manag
 
 Checking for app or vocabulary updates contacts GitHub. GitHub handles these requests and release downloads under [its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The maintainer receives aggregate APK download counts, not a list of downloaders, from GitHub.
 
-Sending feedback opens a [Tally form](https://tally.so/r/X5WeyL) inside the app or in your browser. The form receives what you submit, plus the app version, vocabulary version and Android version included in its link. Tally hosts the form and any optional uploads under [its privacy policy](https://tally.so/help/privacy-policy).
+Sending feedback opens a [Tally form](https://tally.so/r/X5WeyL) in a browser-backed in-app tab, or your regular browser if tabs aren't supported. Your browser manages this page, including its cookies and history. The form receives what you submit, plus the app version, vocabulary version and Android version included in its link. Tally hosts the form and any optional uploads under [its privacy policy](https://tally.so/help/privacy-policy).
 
 Reviewed report descriptions and their app context may be copied to public GitHub issues. Optional contact information and upload links are excluded by the importer and remain in the maintainer’s Tally inbox. Feedback submissions do not automatically create issues. To ask about a submission or its removal, use the same feedback form.
 

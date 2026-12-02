@@ -20,9 +20,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/practice_widget_info" />
         </receiver>
         <activity android:name=".FeedbackActivity" android:exported="false"
-            android:theme="@style/Theme.MotAMot.Feedback"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:windowSoftInputMode="adjustResize" />
+            android:theme="@style/Theme.MotAMot.Feedback" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
