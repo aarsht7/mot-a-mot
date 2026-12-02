@@ -87,13 +87,22 @@ class AppUiTest {
             val informalIds = model.state.value.deck!!.words.filter { it.informal }.map { it.id }.toSet()
             org.junit.Assert.assertTrue(model.state.value.queue.none { it in informalIds })
         }
-        ui.waitUntil(15000) {
-            runCatching { codec.decodeFromString<LearningData>(File(ui.activity.filesDir, "learning-v1.json").readText()) }
-                .getOrNull()?.preferences?.includeInformal == false
+        val saved = File(ui.activity.application.filesDir, "learning-v1.json")
+        try {
+            ui.waitUntil(15000) {
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                runCatching { codec.decodeFromString<LearningData>(saved.readText()) }
+                    .getOrNull()?.preferences?.includeInformal == false
+            }
+        } catch (error: ComposeTimeoutException) {
+            throw AssertionError("Saved preferences missing at ${saved.path}; saved=${saved.takeIf { it.exists() }?.readText()}; notice=${model.state.value.notice}", error)
         }
         ui.activityRule.scenario.recreate()
         val recreated = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
-        ui.waitUntil(15000) { !recreated.state.value.loading }
+        ui.waitUntil(15000) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            !recreated.state.value.loading
+        }
         ui.onNodeWithTag("include-informal").assertIsOff()
         ui.runOnIdle { org.junit.Assert.assertEquals(review, recreated.state.value.data.reviews["salut"]) }
         ui.onNodeWithText("Settings").performClick()

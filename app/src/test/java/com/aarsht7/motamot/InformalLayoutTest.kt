@@ -59,6 +59,7 @@ class InformalLayoutTest {
         val checkboxBounds = checkbox.fetchSemanticsNode().boundsInRoot
         assertTrue("Filters must wrap instead of overlapping", checkboxBounds.top >= pickerBounds.bottom ||
             checkboxBounds.left >= pickerBounds.right)
+        capture("informal-filters-large")
         assertReadable(ui.onNodeWithText("Include informal", useUnmergedTree = true))
         checkbox.performClick().assertIsOff()
         picker.performClick()
@@ -86,6 +87,7 @@ class InformalLayoutTest {
         }
         for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
             ui.runOnIdle { theme.value = mode }
+            capture("informal-card-${mode.name.lowercase()}")
             for (tag in listOf("informal-tag", "card-prompt", "translation", "card-note")) {
                 val node = ui.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
                 assertReadable(node)
@@ -102,7 +104,11 @@ class InformalLayoutTest {
         val layouts = mutableListOf<TextLayoutResult>()
         node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertTrue(layouts.isNotEmpty())
-        layouts.forEach { assertFalse("Text must wrap at the system font scale", it.hasVisualOverflow) }
+        layouts.forEach {
+            assertFalse("Clipped '${it.layoutInput.text.text}': size=${it.size}, widthOverflow=${it.didOverflowWidth}, heightOverflow=${it.didOverflowHeight}, " +
+                "paragraph=${it.multiParagraph.width}x${it.multiParagraph.height}, constraints=${it.layoutInput.constraints}, font=${it.layoutInput.style.fontSize}",
+                it.hasVisualOverflow)
+        }
     }
 
     private fun capture(name: String) {

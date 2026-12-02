@@ -29,10 +29,10 @@ import com.aarsht7.motamot.R
 
 @Composable
 fun InformalTag() {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer,
+    Surface(modifier = Modifier.width(IntrinsicSize.Max), color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = RoundedCornerShape(8.dp)) {
-        Text(stringResource(R.string.informal_tag), Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("informal-tag"),
-            style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(R.string.informal_tag), Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).testTag("informal-tag"),
+            style = MaterialTheme.typography.labelLarge)
     }
 }
 

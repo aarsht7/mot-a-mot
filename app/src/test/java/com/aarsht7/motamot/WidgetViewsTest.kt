@@ -115,7 +115,7 @@ class WidgetViewsTest {
         val empty = render(session.copy(cards = emptyList(), level = CefrLevel.C2), compact = true)
         measure(empty, 220, 160)
         assertFits(empty)
-        assertEquals("No C2 words yet.", empty.findViewById<TextView>(R.id.widget_prompt).text.toString())
+        assertEquals("No words match these filters.", empty.findViewById<TextView>(R.id.widget_prompt).text.toString())
         assertEquals(View.GONE, empty.findViewById<View>(R.id.widget_ratings).visibility)
         assertEquals("Open Mot à Mot", empty.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
     }

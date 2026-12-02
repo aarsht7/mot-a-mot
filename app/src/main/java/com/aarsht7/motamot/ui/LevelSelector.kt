@@ -51,11 +51,11 @@ fun LevelSelector(words: List<Word>, selected: CefrLevel?, onSelect: (CefrLevel?
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Row(Modifier.heightIn(min = 48.dp).motFocusRing(RoundedCornerShape(14.dp))
+            Row(Modifier.width(IntrinsicSize.Max).heightIn(min = 48.dp).motFocusRing(RoundedCornerShape(14.dp))
                 .toggleable(value = includeInformal, role = Role.Checkbox, onValueChange = onIncludeInformal)
                 .padding(end = 8.dp).testTag("include-informal"), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = includeInformal, onCheckedChange = null)
-                Text("Include informal", style = MaterialTheme.typography.bodyMedium)
+                Text("Include informal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
