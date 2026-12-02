@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "trackingStartedAt": "2026-12-02T13:13:55Z",
-  "lastCheckedAt": "2026-12-02T14:20:46Z",
+  "lastCheckedAt": "2026-12-02T14:20:59Z",
   "totals": {
     "development": 0,
     "user": 0,
@@ -12,8 +12,17 @@
       "id": "822157287",
       "channel": "development",
       "release": "dev-latest",
-      "name": "mot-a-mot-dev.apk",
+      "name": "mot-a-mot-dev-build-822157287.apk",
       "createdAt": "2026-12-02T12:30:11Z",
+      "downloadCount": 0,
+      "available": true
+    },
+    {
+      "id": "822578825",
+      "channel": "development",
+      "release": "dev-latest",
+      "name": "mot-a-mot-dev.apk",
+      "createdAt": "2026-12-02T14:20:55Z",
       "downloadCount": 0,
       "available": true
     }
