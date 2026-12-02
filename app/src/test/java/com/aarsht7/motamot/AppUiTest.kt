@@ -87,7 +87,8 @@ class AppUiTest {
             val informalIds = model.state.value.deck!!.words.filter { it.informal }.map { it.id }.toSet()
             org.junit.Assert.assertTrue(model.state.value.queue.none { it in informalIds })
         }
-        val saved = File(ui.activity.application.filesDir, "learning-v1.json")
+        // Match the context that owns the ViewModel's repository.
+        val saved = File(model.getApplication<android.app.Application>().filesDir, "learning-v1.json")
         try {
             ui.waitUntil(15000) {
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()

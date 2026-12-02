@@ -125,7 +125,7 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
                 verticalArrangement = Arrangement.SpaceBetween) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
                         Eyebrow((if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind) +
                             word.level?.let { " · ${it.name}" }.orEmpty())
                         if (word.informal) InformalTag()

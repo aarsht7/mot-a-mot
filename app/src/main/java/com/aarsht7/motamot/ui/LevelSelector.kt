@@ -55,7 +55,9 @@ fun LevelSelector(words: List<Word>, selected: CefrLevel?, onSelect: (CefrLevel?
                 .toggleable(value = includeInformal, role = Role.Checkbox, onValueChange = onIncludeInformal)
                 .padding(end = 8.dp).testTag("include-informal"), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = includeInformal, onCheckedChange = null)
-                Text("Include informal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.width(8.dp))
+                Text("Include informal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
