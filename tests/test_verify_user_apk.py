@@ -13,6 +13,14 @@ MANIFEST = "package: name='com.aarsht7.motamot' versionCode='10' versionName='1.
 
 
 class UserApkTests(unittest.TestCase):
+    def test_pasted_credentials_accept_terminal_line_endings_without_changing_password_spaces(self):
+        for value in ["motamot-release", "motamot-release\n", "motamot-release\r\n"]:
+            self.assertEqual("motamot-release", verify.normalize_signing_secret(value))
+        self.assertEqual(" password ", verify.normalize_signing_secret(" password \r\n"))
+        for invalid in ["", "\r\n", "one\ntwo", "one\rtwo"]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                verify.normalize_signing_secret(invalid)
+
     def test_release_identity_is_verified(self):
         verify.check_manifest(MANIFEST, "1.0.0", 10)
         for invalid in [MANIFEST.replace("motamot'", "motamot.dev'"), MANIFEST.replace("versionCode='10'", "versionCode='9'"),
