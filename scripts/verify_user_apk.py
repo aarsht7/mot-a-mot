@@ -42,6 +42,16 @@ def signing_fingerprint(output):
     return match.group(1).lower()
 
 
+def check_signing_identity(fingerprint, certificate, pinned):
+    permanent = pinned.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", permanent):
+        raise ValueError("The permanent user signing certificate fingerprint is invalid.")
+    if hashlib.sha256(certificate).hexdigest() != fingerprint:
+        raise ValueError("APK was not signed by the configured permanent distribution key.")
+    if fingerprint != permanent:
+        raise ValueError("Signing key differs from the permanent user release identity. Restore the original key.")
+
+
 def main():
     apk = Path(sys.argv[1] if len(sys.argv) > 1 else "release-files/mot-a-mot.apk")
     gradle = (ROOT / "app/build.gradle.kts").read_text()
@@ -60,8 +70,8 @@ def main():
         "keytool", "-exportcert", "-keystore", os.environ["ANDROID_KEYSTORE_PATH"],
         "-alias", os.environ["ANDROID_KEY_ALIAS"], "-storepass:env", "ANDROID_KEYSTORE_PASSWORD",
     ], stderr=subprocess.PIPE)
-    if hashlib.sha256(certificate).hexdigest() != fingerprint:
-        raise ValueError("APK was not signed by the configured permanent distribution key.")
+    check_signing_identity(fingerprint, certificate,
+                          (ROOT / ".github/user-signing-certificate.sha256").read_text())
     deck = check_bundled_deck(apk, (ROOT / "content/deck.json").read_bytes())
     result = {"package": "com.aarsht7.motamot", "versionName": version, "versionCode": code,
               "debuggable": False, "minSdk": 26, "deckVersion": deck["version"], "entries": len(deck["words"]),
