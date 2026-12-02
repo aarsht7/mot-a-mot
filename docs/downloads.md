@@ -4,11 +4,11 @@ Generated from GitHub release asset counters. Updated daily and around publishin
 
 | App | Cumulative downloads |
 | --- | ---: |
-| Mot à Mot Dev | 0 |
-| Mot à Mot (user) | 0 |
-| **Both apps** | **0** |
+| Mot à Mot Dev | 1 |
+| Mot à Mot (user) | 2 |
+| **Both apps** | **3** |
 
-Tracking started: 2026-12-02T13:13:55Z. Last checked: 2026-12-02T17:11:11Z (UTC).
+Tracking started: 2026-12-02T13:13:55Z. Last checked: 2026-12-02T21:29:37Z (UTC).
 
 Counts include every APK across the tracked releases. ZIP archives and checksums are excluded. These are downloads, including repeat downloads, rather than unique people or installations.
 
@@ -18,8 +18,8 @@ Old development APKs are retained with their original asset IDs, so renaming an 
 
 | App | Release | Downloads |
 | --- | --- | ---: |
-| Development | dev-latest | 0 |
-| User | v1.0.0 | 0 |
+| Development | dev-latest | 1 |
+| User | v1.0.0 | 2 |
 
 The asset-level record is in [downloads.json](downloads.json). No counter or tracking code is included in either app.
 
