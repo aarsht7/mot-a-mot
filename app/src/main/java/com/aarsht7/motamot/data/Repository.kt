@@ -2,6 +2,7 @@ package com.aarsht7.motamot.data
 
 import android.content.Context
 import android.util.AtomicFile
+import com.aarsht7.motamot.BuildConfig
 import com.aarsht7.motamot.model.Deck
 import com.aarsht7.motamot.model.LearningData
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,25 @@ fun InputStream.readLimited(limit: Int = 2 * 1024 * 1024): String {
 }
 
 data class Loaded(val deck: Deck, val data: LearningData, val notice: String? = null)
-data class AppRelease(val version: String, val url: String)
+data class AppRelease(val version: String, val url: String, val sourceCommit: String? = null)
+
+internal fun releaseEndpoint(development: Boolean): String =
+    "https://api.github.com/repos/aarsht7/mot-a-mot/releases/" + if (development) "tags/dev-latest" else "latest"
+
+internal fun parseAppRelease(response: String, development: Boolean): AppRelease? {
+    val release = codec.parseToJsonElement(response).jsonObject
+    val tag = release["tag_name"]?.jsonPrimitive?.content ?: return null
+    if (release["draft"]?.jsonPrimitive?.content == "true") return null
+    if (development) {
+        if (tag != "dev-latest") return null
+    } else if (!Regex("v\\d+\\.\\d+\\.\\d+").matches(tag) || release["prerelease"]?.jsonPrimitive?.content == "true") return null
+    val expectedName = if (development) "mot-a-mot-dev.apk" else "mot-a-mot.apk"
+    if (release["assets"]?.jsonArray?.none { it.jsonObject["name"]?.jsonPrimitive?.content == expectedName } != false) return null
+    val commit = Regex("(?m)^Source commit: ([a-f0-9]{40})\\s*$")
+        .find(release["body"]?.jsonPrimitive?.content.orEmpty())?.groupValues?.get(1)
+    val path = if (development) "tag/dev-latest" else "tag/$tag"
+    return AppRelease(if (development) "development" else tag.removePrefix("v"), "$REPOSITORY_URL/releases/$path", commit)
+}
 
 class Repository(private val context: Context) {
     // Widget receivers/workers and the activity use the same process and transaction lock.
@@ -99,15 +118,9 @@ class Repository(private val context: Context) {
     }
 
     suspend fun latestRelease(): AppRelease? = withContext(Dispatchers.IO) {
-        val response = download("https://api.github.com/repos/aarsht7/mot-a-mot/releases/latest", allowMissing = true)
+        val response = download(releaseEndpoint(BuildConfig.DEBUG), allowMissing = true)
             ?: return@withContext null
-        val release = codec.parseToJsonElement(response).jsonObject
-        val tag = release.getValue("tag_name").jsonPrimitive.content.removePrefix("v")
-        // Only offer releases that actually contain an installable APK.
-        val hasApk = release["assets"]?.jsonArray?.any {
-            it.jsonObject["name"]?.jsonPrimitive?.content?.endsWith(".apk") == true
-        } == true
-        if (hasApk) AppRelease(tag, "$REPOSITORY_URL/releases/latest") else null
+        parseAppRelease(response, BuildConfig.DEBUG)
     }
 
     private fun download(url: String): String = requireNotNull(download(url, false))

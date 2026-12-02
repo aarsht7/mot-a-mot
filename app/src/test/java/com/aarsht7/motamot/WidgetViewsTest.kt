@@ -117,7 +117,7 @@ class WidgetViewsTest {
         assertFits(empty)
         assertEquals("No words match these filters.", empty.findViewById<TextView>(R.id.widget_prompt).text.toString())
         assertEquals(View.GONE, empty.findViewById<View>(R.id.widget_ratings).visibility)
-        assertEquals("Open Mot à Mot", empty.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
+        assertEquals(context.getString(R.string.widget_open_app), empty.findViewById<View>(R.id.widget_reveal).contentDescription.toString())
     }
 
     @Test fun `half-height cards fit questions answers sentences undo and completion in both themes`() {

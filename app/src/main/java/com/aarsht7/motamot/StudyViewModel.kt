@@ -264,9 +264,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         mutable.value = mutable.value.copy(updating = true, releaseUrl = null)
         try {
             val release = repository.latestRelease()
-            if (release != null && isNewer(release.version, BuildConfig.VERSION_NAME.substringBefore("-"))) {
+            if (release == null) {
+                message(if (BuildConfig.DEBUG) "No public development build is available yet" else "No signed public release is available yet")
+            } else if (BuildConfig.DEBUG) {
+                if (release.sourceCommit != null && release.sourceCommit == BuildConfig.SOURCE_COMMIT) message("Your development app is up to date")
+                else mutable.value = mutable.value.copy(releaseUrl = release.url, notice = "The latest development APK is available on GitHub")
+            } else if (isNewer(release.version, BuildConfig.VERSION_NAME)) {
                 mutable.value = mutable.value.copy(releaseUrl = release.url, notice = "Version ${release.version} is available")
-            } else message(if (release == null) "No signed public release is available yet" else "Your app is up to date")
+            } else message("Your app is up to date")
         } catch (_: Exception) { message("Couldn't check app updates. Try again when you're online.") }
         finally { mutable.value = mutable.value.copy(updating = false) }
     }
