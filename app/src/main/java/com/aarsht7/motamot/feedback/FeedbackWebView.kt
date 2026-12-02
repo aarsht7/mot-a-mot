@@ -15,6 +15,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
 import com.aarsht7.motamot.R
 
 internal enum class FeedbackLoadState { LOADING, READY, FAILED, RENDERER_GONE }
@@ -110,8 +111,9 @@ internal class FeedbackWebView(
     fun finishFileSelection(resultCode: Int, data: Intent?) {
         val callback = fileCallback ?: return
         fileCallback = null
-        val selected = runCatching { WebChromeClient.FileChooserParams.parseResult(resultCode, data) }
-            .getOrNull().orEmpty().filter { it.scheme == "content" && !it.authority.isNullOrBlank() }
+        // createIntent uses Android's standard content picker result contract.
+        val selected = ActivityResultContracts.GetMultipleContents().parseResult(resultCode, data)
+            .filter { it.scheme == "content" && !it.authority.isNullOrBlank() }
             .distinct().let { if (multipleFiles) it else it.take(1) }
         callback.onReceiveValue(selected.takeIf { it.isNotEmpty() }?.toTypedArray())
     }
