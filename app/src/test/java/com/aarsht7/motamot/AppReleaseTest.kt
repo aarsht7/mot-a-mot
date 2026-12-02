@@ -32,6 +32,7 @@ class AppReleaseTest {
 
     @Test fun draftsAndMissingApksAreNotOffered() {
         assertNull(parseAppRelease(release(draft = true), true))
+        assertNull(parseAppRelease(release("v1.0.0", "mot-a-mot.apk", prerelease = false, draft = true), false))
         assertNull(parseAppRelease(release(name = "SHA256SUMS"), true))
         assertNull(parseAppRelease("""{"tag_name":"dev-latest","assets":[]}""", true))
     }

@@ -46,7 +46,7 @@ private fun SwitchSetting(title: String, detail: String, checked: Boolean, onCha
 fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferences) -> Unit,
                    onExport: () -> Unit, onImport: () -> Unit, onWordsUpdate: () -> Unit,
                    onAppUpdate: () -> Unit, onRelease: () -> Unit, onSource: () -> Unit, onHelp: () -> Unit,
-                   onAddWidget: () -> Unit, onFeedback: () -> Unit) {
+                   onAddWidget: () -> Unit, onFeedback: () -> Unit, onPrivacy: () -> Unit) {
     val p = state.data.preferences
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -123,10 +123,13 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             Button(onClick = onFeedback, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).motFocusRing().testTag("open-feedback")) {
                 Text("Send feedback")
             }
+            TextButton(onClick = onPrivacy, modifier = Modifier.heightIn(min = 48.dp).motFocusRing().testTag("privacy-policy")) {
+                Text("Privacy policy")
+            }
         }
         SettingGroup("Mot à Mot") {
             Text("Word by word.", style = MaterialTheme.typography.titleLarge)
-            Text("An independent, open source French learning app. No ads. No analytics. Pronunciation uses the French voice installed on your phone; voice downloads may need an internet connection.",
+            Text("An independent, open source French learning app. No ads. No analytics. Pronunciation uses your phone’s speech service; offline French voices can be installed in Android settings.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("How to practise") }
             TextButton(onClick = onSource, modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) { Text("Source code & word corrections ↗") }

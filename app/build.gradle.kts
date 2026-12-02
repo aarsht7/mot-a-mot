@@ -11,8 +11,8 @@ android {
         applicationId = "com.aarsht7.motamot"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.7.1"
+        versionCode = 10
+        versionName = "1.0.0"
         val sourceCommit = System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("[a-f0-9]{40}")) } ?: ""
         buildConfigField("String", "SOURCE_COMMIT", "\"$sourceCommit\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -50,6 +50,16 @@ class AppUiTest {
         ui.onNodeWithText("apprendre").assertIsDisplayed()
     }
 
+    @Test fun privacyPolicyIsAvailableFromSettings() {
+        ui.onNodeWithText("Settings").performClick()
+        ui.onNodeWithTag("privacy-policy").performScrollTo().performClick()
+        ui.runOnIdle {
+            val intent = org.robolectric.Shadows.shadowOf(ui.activity).nextStartedActivity
+            org.junit.Assert.assertEquals(android.content.Intent.ACTION_VIEW, intent.action)
+            org.junit.Assert.assertEquals("https://github.com/aarsht7/mot-a-mot/blob/main/docs/privacy.md", intent.dataString)
+        }
+    }
+
     @Test fun feedbackOpensFromSettingsWithTheDeckVersion() {
         ui.onNodeWithText("Settings").performClick()
         ui.onNodeWithTag("open-feedback").performScrollTo().performClick()
@@ -71,7 +81,7 @@ class AppUiTest {
                 reviews = mapOf("salut" to review))))
         }
         ui.onNodeWithText("Words").performClick()
-        ui.onNode(hasSetTextAction()).performTextInput("salut")
+        ui.onNode(hasSetTextAction()).performTextInput("salut !")
         ui.onNodeWithText("Salut !").assertIsDisplayed()
         ui.onNodeWithTag("informal-tag", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("Formal").assertDoesNotExist()

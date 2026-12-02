@@ -13,8 +13,14 @@ class ReleasePolicyTests(unittest.TestCase):
         triggers = source.split("on:\n", 1)[1].split("\npermissions:", 1)[0]
         self.assertIn("  workflow_dispatch:", triggers)
         self.assertNotRegex(triggers, r"(?m)^  (push|pull_request|schedule|workflow_run|workflow_call):")
-        self.assertIn("inputs.confirmation == 'PUBLISH USER RELEASE'", source)
+        self.assertIn("inputs.confirmation == 'PREPARE USER RELEASE'", source)
         self.assertIn("github.ref == 'refs/heads/main'", source)
+        creation = [line for line in source.splitlines() if "gh release create" in line]
+        self.assertEqual(1, len(creation))
+        self.assertIn("--draft", creation[0])
+        self.assertNotIn("--draft=false", source)
+        self.assertIn("python3 scripts/verify_user_apk.py", source)
+        self.assertIn("app/build/test-results/", source)
 
     def test_routine_workflow_builds_only_development(self):
         source = (ROOT / ".github/workflows/android.yml").read_text()

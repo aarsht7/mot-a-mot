@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
                                 }, onFeedback = {
                                     startActivity(Intent(this@MainActivity, FeedbackActivity::class.java)
                                         .putExtra(FeedbackActivity.EXTRA_DECK_VERSION, state.deck?.version ?: 0))
-                                })
+                                }, onPrivacy = { open("$REPOSITORY_URL/blob/main/docs/privacy.md") })
                         }
                     }
                 }

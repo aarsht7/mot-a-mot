@@ -1,4 +1,4 @@
-name: User Android release (manual only)
+name: Prepare user Android release
 on:
   workflow_dispatch:
     inputs:
@@ -7,16 +7,16 @@ on:
         type: string
         required: true
       confirmation:
-        description: 'Type PUBLISH USER RELEASE only when a user release has been explicitly requested'
+        description: 'Type PREPARE USER RELEASE only when user-release preparation has been explicitly requested'
         type: string
         required: true
 permissions:
   contents: read
 jobs:
   release:
-    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH USER RELEASE'
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PREPARE USER RELEASE'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: write
     concurrency:
@@ -36,6 +36,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           python3 scripts/validate_deck.py
+          python3 scripts/check_theme_contrast.py
+          python3 scripts/generate_brand_assets.py --check
           python3 - <<'PY'
           import base64, os, pathlib, re, sys
           sys.path.insert(0, 'scripts')
@@ -51,7 +53,7 @@ jobs:
                   if error.status != 404:
                       raise
               else:
-                  raise SystemExit('This user version already exists; choose a new version instead of replacing it.')
+                  raise SystemExit('This version already has a tag or draft/release. Review it instead of replacing it.')
           for key in ['KEYSTORE', 'STORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']:
               assert os.environ.get(key), f'Missing release signing secret: {key}'
           destination = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mot-a-mot-user.jks'
@@ -81,23 +83,45 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest lintRelease assembleRelease
+        run: ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
       - name: Prepare user release files
         run: |
           mkdir release-files
           cp app/build/outputs/apk/release/app-release.apk release-files/mot-a-mot.apk
           cd release-files
           sha256sum mot-a-mot.apk > SHA256SUMS
+      - name: Verify the production APK and permanent signing certificate
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: python3 scripts/verify_user_apk.py release-files/mot-a-mot.apk
+      - name: Prepare release notes with verified build details
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          version = os.environ['VERSION']
+          verification = json.loads(pathlib.Path('release-verification.json').read_text())
+          notes = pathlib.Path(f'docs/releases/{version}.md').read_text()
+          notes += f"\nSource commit: {verification['sourceCommit']}\n"
+          notes += f"\nAPK SHA-256: {verification['apkSha256']}\n"
+          notes += f"\nSigning certificate SHA-256: {verification['signingCertificateSha256']}\n"
+          pathlib.Path('release-notes.md').write_text(notes)
+          PY
       - name: Record download counts before publishing
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_downloads.py
-      - name: Publish the signed user APK without replacing an existing release
+      - name: Attach the signed user APK to an unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SOURCE_SHA: ${{ github.sha }}
-        run: gh release create "$RELEASE_TAG" release-files/* --target "$SOURCE_SHA" --generate-notes --title "Mot à Mot $RELEASE_TAG"
+        run: |
+          gh release create "$RELEASE_TAG" release-files/mot-a-mot.apk release-files/SHA256SUMS --target "$SOURCE_SHA" --draft --notes-file release-notes.md --title "Mot à Mot $RELEASE_TAG"
+          printf 'Prepared unpublished draft: https://github.com/%s/releases\n' "$GH_REPO" >> "$GITHUB_STEP_SUMMARY"
       - name: Record download counts after publishing
         if: always()
         env:
@@ -106,3 +130,13 @@ jobs:
       - name: Remove temporary user signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/mot-a-mot-user.jks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: user-release-checks
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            app/build/screenshots/
+            release-verification.json
+          if-no-files-found: ignore

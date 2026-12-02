@@ -60,6 +60,23 @@ class DeckTest {
         assertThrows(IllegalArgumentException::class.java) {
             deck.copy(words = listOf(deck.words.first().copy(conjugations = mapOf("Présent" to listOf("x"))))).validated()
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            val verb = deck.words.first { it.kind == "verb" }
+            deck.copy(words = listOf(verb.copy(conjugations = verb.conjugations.filterKeys { it == "Présent" }))).validated()
+        }
+    }
+    @Test fun `expanded vocabulary stays inside download limits and preserves legacy progress`() {
+        val deck = bundled()
+        assertTrue("At least 3000 additions to the original 230", deck.words.size >= 3230)
+        assertTrue(File("../content/deck.json").length() <= 2 * 1024 * 1024)
+        val legacy = LearningData(reviews = mapOf("apprendre" to Review(knowledge = Knowledge.KNOWN, reviews = 12)),
+            preferences = Preferences(practiceLevel = CefrLevel.A1, includeInformal = false))
+        val restored = codec.decodeFromString<LearningData>(codec.encodeToString(legacy)).validated()
+        assertEquals(legacy, restored)
+        assertTrue(deck.words.any { it.id == "apprendre" })
+        assertTrue(deck.words.any { it.kind == "verb" && it.french == "savoir" && it.conjugations.size == 6 })
+        assertTrue(deck.words.any { it.informal && it.french == "bosser" && it.note.isNotBlank() })
+        assertTrue(deck.words.all { it.french.length <= 150 })
     }
     @Test fun `backups reject unsupported settings and invalid intervals`() {
         assertThrows(IllegalArgumentException::class.java) { LearningData(schemaVersion = 99).validated() }

@@ -43,7 +43,7 @@ data class Deck(val schemaVersion: Int, val version: Int, val language: String, 
             require(word.kind in setOf("noun", "verb", "adjective", "adverb", "phrase"))
             require(if (word.kind == "noun") word.gender in setOf("m", "f", "m/f") else word.gender == null)
             require(word.conjugations.isEmpty() || word.kind == "verb")
-            if (word.kind == "verb") require(word.conjugations.isNotEmpty()) { "Missing conjugations" }
+            if (word.kind == "verb") require(word.conjugations.keys == TENSES.toSet()) { "Missing conjugation tenses" }
             word.conjugations.forEach { (tense, forms) ->
                 require(tense in TENSES && forms.size == 6 && forms.all { it.isNotBlank() && it.length <= 160 })
             }
