@@ -54,6 +54,25 @@ class ReviewEngineTest {
         assertFalse(isNewer("bad", "0.1.0"))
         assertFalse(isNewer("0.0.9", "0.1.0"))
     }
+    @Test fun `informal filtering combines with levels and every study mode without changing reviews`() {
+        val now = 1000L
+        val words = listOf(word("neutral-due").copy(level = CefrLevel.A1),
+            word("informal-due").copy(level = CefrLevel.A1, informal = true),
+            word("neutral-later").copy(level = CefrLevel.A1),
+            word("other-level").copy(level = CefrLevel.C2))
+        val reviews = mapOf("neutral-due" to Review(Knowledge.LEARNING, dueAt = 0),
+            "informal-due" to Review(Knowledge.AGAIN, dueAt = 0),
+            "neutral-later" to Review(Knowledge.KNOWN, dueAt = 5000))
+        assertEquals(listOf("neutral-due"), ReviewEngine.queue(words, reviews, StudyMode.DAILY, now, CefrLevel.A1, false))
+        assertEquals(listOf("neutral-due"), ReviewEngine.queue(words, reviews, StudyMode.LEARNING, now, CefrLevel.A1, false))
+        assertEquals(setOf("neutral-due", "neutral-later"),
+            ReviewEngine.queue(words, reviews, StudyMode.ALL, now, CefrLevel.A1, false).toSet())
+        assertEquals(3, ReviewEngine.queue(words, reviews, StudyMode.ALL, now, CefrLevel.A1, true).size)
+        assertEquals(3, ReviewEngine.queue(words, reviews, StudyMode.ALL, now, includeInformal = false).size)
+        assertEquals(setOf("neutral-due", "informal-due", "neutral-later"), reviews.keys)
+        assertEquals(5000L, reviews.getValue("neutral-later").dueAt)
+    }
+
     private fun word(id: String) = Word(id, id, id, "phrase", topic = "Test", example = "Test", exampleEnglish = "Test")
 
     @Test fun `level composes with due learning and all word scopes`() {

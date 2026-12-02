@@ -63,7 +63,8 @@ fun SettingsScreen(state: StudyState, onPreferences: ((Preferences) -> Preferenc
             SwitchSetting("Haptic feedback", "A small tap when a review is saved.", p.haptics) { value -> onPreferences { it.copy(haptics = value) } }
         }
         SettingGroup("Your practice") {
-            LevelSelector(state.deck?.words.orEmpty(), p.practiceLevel, { level -> onPreferences { it.copy(practiceLevel = level) } })
+            LevelSelector(state.deck?.words.orEmpty(), p.practiceLevel, { level -> onPreferences { it.copy(practiceLevel = level) } },
+                p.includeInformal, { include -> onPreferences { it.copy(includeInformal = include) } })
             Text("Daily goal", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 15, 30).forEach { goal ->

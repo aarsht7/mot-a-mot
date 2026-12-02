@@ -21,7 +21,7 @@ Keep pull requests focused and describe what changed and how it was checked. Fol
 
 Edit `content/deck.json`. Keep existing IDs stable, check for duplicates and increment the deck `version` for every published update. Include the meaning, word type, topic and a translated example. Nouns need gender; verbs need all six tense tables. A1–C2 labels are editorial difficulty estimates. Use original examples or material you have permission to reuse.
 
-Run `python3 scripts/validate_deck.py`. Maintainers review suggestions before they reach the app.
+Mark informal words and expressions with `informal: true`; other entries have no register tag. Run `python3 scripts/validate_deck.py`. Maintainers review suggestions before they reach the app.
 
 ## Maintainers
 

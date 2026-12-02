@@ -123,15 +123,19 @@ fun SwipeCard(word: Word, revealed: Boolean, reverse: Boolean, reducedMotion: Bo
             color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Eyebrow((if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind) +
-                        word.level?.let { " · ${it.name}" }.orEmpty())
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Eyebrow((if(word.kind == "noun") "${word.kind} · ${when(word.gender){ "m" -> "masculine"; "f" -> "feminine"; else -> "masc. / fem." }}" else word.kind) +
+                            word.level?.let { " · ${it.name}" }.orEmpty())
+                        if (word.informal) InformalTag()
+                    }
                     if(word.kind == "verb") TextButton(onClick = onConjugate,
                         contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp).motFocusRing()) {
                         Icon(Icons.Outlined.AutoStories, null, Modifier.size(16.dp), tint = MaterialTheme.motColors.accent)
                         Spacer(Modifier.width(6.dp))
                         Text("Conjugate", style = MaterialTheme.typography.labelLarge)
-                    } else Spacer(Modifier.height(48.dp))
+                    }
                 }
                 Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).motFocusRing(RoundedCornerShape(18.dp)).clickable(onClickLabel = "Reveal meaning", onClick = latestReveal)
                     .testTag("reveal-area"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

@@ -20,7 +20,7 @@ Development builds install separately from the release app. Export a backup in S
 
 - Swipe left to review again or right when you know it. Slow or assisted recall stays in Learning.
 - Reveal translations, hear pronunciation, look up verb conjugations and undo a review.
-- Choose Daily mix, Learning or All words, with A1–C2 level filters.
+- Choose Daily mix, Learning or All words, with A1–C2 level filters and an Include informal checkbox.
 - Practice from the home-screen widget, with progress shared with the app.
 - Choose light, dark or system appearance, and export or restore a local backup.
 

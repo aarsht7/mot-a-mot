@@ -22,10 +22,10 @@ object ReviewEngine {
     }
 
     fun queue(words: List<Word>, reviews: Map<String, Review>, mode: StudyMode, now: Long,
-              level: CefrLevel? = null): List<String> =
+              level: CefrLevel? = null, includeInformal: Boolean = true): List<String> =
         words.filter { word ->
             val r = reviews[word.id] ?: Review()
-            word.matchesLevel(level) && when (mode) {
+            word.matchesPractice(level, includeInformal) && when (mode) {
                 StudyMode.DAILY -> r.dueAt <= now
                 StudyMode.LEARNING -> r.knowledge in setOf(Knowledge.AGAIN, Knowledge.LEARNING)
                 StudyMode.ALL -> true

@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -23,6 +25,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aarsht7.motamot.model.*
+import com.aarsht7.motamot.R
+
+@Composable
+fun InformalTag() {
+    Surface(color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = RoundedCornerShape(8.dp)) {
+        Text(stringResource(R.string.informal_tag), Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("informal-tag"),
+            style = MaterialTheme.typography.labelSmall)
+    }
+}
 
 /** A solid focus boundary stays visible independently of subtle decorative borders. */
 fun Modifier.motFocusRing(shape: Shape = CircleShape): Modifier = composed {

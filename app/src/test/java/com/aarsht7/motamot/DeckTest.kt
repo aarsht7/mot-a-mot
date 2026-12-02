@@ -4,6 +4,7 @@ import com.aarsht7.motamot.data.codec
 import com.aarsht7.motamot.model.*
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.serialization.encodeToString
 import java.io.File
 
 class DeckTest {
@@ -16,7 +17,8 @@ class DeckTest {
             val scoped = deck.words.filter { it.level == level }
             assertTrue("Enough cards at $level for a widget deck", scoped.size >= 15)
             assertTrue("Sentences at $level", scoped.any { it.kind == "phrase" && it.french.length > 25 })
-            assertTrue("Informal entries at $level", scoped.any { "Slang" in it.topic && it.note.isNotBlank() })
+            assertTrue("Informal entries at $level", scoped.any { it.informal && it.note.isNotBlank() })
+            assertTrue("Other entries remain available at $level", scoped.any { !it.informal })
             assertTrue("Verbs at $level", scoped.any { it.kind == "verb" && it.conjugations.size == 6 })
         }
         assertTrue(deck.words.any { it.kind == "verb" })
@@ -29,12 +31,24 @@ class DeckTest {
         val oldWord = """{"id":"legacy","french":"bonjour","english":"hello","kind":"phrase","topic":"Greetings","example":"Bonjour !","exampleEnglish":"Hello!"}"""
         val word = codec.decodeFromString<Word>(oldWord)
         assertNull(word.level)
+        assertFalse(word.informal)
+        assertTrue(word.matchesPractice(null, includeInformal = false))
         assertTrue(word.matchesLevel(null))
         assertFalse(word.matchesLevel(CefrLevel.A1))
         assertNull(codec.decodeFromString<LearningData>("""{"schemaVersion":1}""").validated().preferences.practiceLevel)
+        assertTrue(codec.decodeFromString<LearningData>("""{"schemaVersion":1}""").validated().preferences.includeInformal)
         assertThrows(kotlinx.serialization.SerializationException::class.java) {
             codec.decodeFromString<Word>(oldWord.dropLast(1) + """, "level":"B3"}""")
         }
+    }
+    @Test fun `informal filters survive backups and reject invalid register metadata`() {
+        val source = LearningData(preferences = Preferences(practiceLevel = CefrLevel.B2, includeInformal = false),
+            reviews = mapOf("chelou" to Review(knowledge = Knowledge.LEARNING, reviews = 4)))
+        val restored = codec.decodeFromString<LearningData>(codec.encodeToString(source)).validated()
+        assertEquals(source, restored)
+        val original = bundled().words.first { it.informal }
+        val raw = codec.encodeToString(original).replace("\"informal\":true", "\"informal\":\"yes\"")
+        assertThrows(kotlinx.serialization.SerializationException::class.java) { codec.decodeFromString<Word>(raw) }
     }
     @Test fun `invalid downloaded decks never replace offline data`() {
         val deck = bundled()

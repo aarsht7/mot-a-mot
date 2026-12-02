@@ -81,8 +81,8 @@ object WidgetViews {
             if (session.empty) {
                 val level = session.level?.name ?: context.getString(R.string.widget_all_levels)
                 setTextViewText(R.id.widget_prompt, if (narrow) context.getString(R.string.widget_empty_short)
-                    else context.getString(R.string.widget_no_level_words, level))
-                setContentDescription(R.id.widget_prompt, context.getString(R.string.widget_no_level_words, level))
+                    else context.getString(R.string.widget_no_filter_words))
+                setContentDescription(R.id.widget_prompt, context.getString(R.string.widget_no_filter_words))
                 setTextViewText(R.id.widget_type, level)
                 if (narrow) setViewVisibility(R.id.widget_progress, View.GONE)
                 if (tiny) setTextViewText(R.id.widget_small_progress, level)
@@ -125,8 +125,10 @@ object WidgetViews {
                     widthDp - if (narrow) 8 else if (compact) 16 else 32, textHeight.coerceAtLeast(24))
                 setTextViewText(R.id.widget_prompt, part.text)
                 val continueLabel = context.getString(if (session.revealed) R.string.widget_continue_answer else R.string.widget_continue_question)
-                setContentDescription(R.id.widget_prompt, if (part.more)
-                    context.getString(R.string.widget_next_part_description, part.text, continueLabel) else part.text)
+                val partDescription = if (part.more)
+                    context.getString(R.string.widget_next_part_description, part.text, continueLabel) else part.text
+                setContentDescription(R.id.widget_prompt, partDescription +
+                    if (tiny && card.informal) ". " + context.getString(R.string.informal_tag) else "")
                 val french = if (session.revealed) session.reverse else !session.reverse
                 val language = context.getString(if (french) R.string.widget_french else R.string.widget_english)
                 val kind = when {
@@ -137,13 +139,14 @@ object WidgetViews {
                     else -> card.kind.replaceFirstChar(Char::titlecase)
                 }
                 val levelLabel = card.level?.let { " · ${it.name}" }.orEmpty()
-                val metadata = context.getString(R.string.widget_card_type, language, kind) + levelLabel
+                val informalLabel = if (card.informal) " · " + context.getString(R.string.informal_tag) else ""
+                val metadata = context.getString(R.string.widget_card_type, language, kind) + levelLabel + informalLabel
                 if (narrow && scale > 1.3f) setViewVisibility(R.id.widget_type, View.GONE)
                 val compactKind = if (card.level != null && !card.sentence && card.kind == "noun")
                     when (card.gender) { "m" -> "n. m"; "f" -> "n. f"; else -> "n. m/f" } else kind
                 setTextViewText(R.id.widget_type, if (narrow) listOfNotNull(
                     card.gender.takeIf { !card.sentence }, card.level?.name).joinToString("\n").ifBlank { if (french) "FR" else "EN" }
-                    else if (compact) compactKind + levelLabel else metadata)
+                    else if (compact) compactKind + levelLabel + informalLabel else metadata)
                 setContentDescription(R.id.widget_type, metadata)
                 if (narrow) setContentDescription(R.id.widget_header,
                     context.getString(if (canUndo) R.string.widget_undo_description else R.string.widget_open_app) + ". " + progress + ". " + metadata)

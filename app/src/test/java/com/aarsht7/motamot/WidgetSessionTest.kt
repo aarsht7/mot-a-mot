@@ -73,6 +73,61 @@ class WidgetSessionTest {
         assertEquals(listOf("advanced"), data.widgetSessions.getValue(7).cards.map { it.wordId })
         assertTrue(data.reviews.isEmpty())
     }
+    @Test fun `informal filter replaces widget decks preserves reviews and rejects stale taps`() {
+        val mixed = words.mapIndexed { index, word -> word.copy(level = if (index < 60) CefrLevel.A1 else CefrLevel.C2,
+            informal = index % 3 == 0) }
+        var data = LearningData(preferences = Preferences(practiceLevel = CefrLevel.A1))
+        data = WidgetSessionEngine.apply(data, mixed, 7, WidgetAction.RENDER, now, day).validated()
+        var first = data.widgetSessions.getValue(7)
+        data = WidgetSessionEngine.apply(data, mixed, 7, WidgetAction.REVEAL, now, day, first.id, 0, false).validated()
+        first = data.widgetSessions.getValue(7)
+        data = WidgetSessionEngine.apply(data, mixed, 7, WidgetAction.KNOWN, now, day, first.id, 0, true).validated()
+        val reviews = data.reviews
+        data = data.copy(preferences = data.preferences.copy(includeInformal = false))
+        data = WidgetSessionEngine.apply(data, mixed, 7, WidgetAction.KNOWN, now, day, first.id, 0, true).validated()
+        val fresh = data.widgetSessions.getValue(7)
+        assertNotEquals(first.id, fresh.id)
+        assertEquals(15, fresh.cards.size)
+        assertTrue(fresh.cards.all { it.level == CefrLevel.A1 && !it.informal })
+        assertFalse(fresh.includeInformal)
+        assertEquals(0, fresh.position)
+        assertEquals(reviews, data.reviews)
+        assertEquals(1, data.dailyCounts[day])
+        assertEquals(data, WidgetSessionEngine.apply(data, mixed, 7, WidgetAction.KNOWN, now, day, first.id, 0, true))
+    }
+
+    @Test fun `an excluded informal-only deck stays idle until its filter is enabled`() {
+        val informal = words.take(4).map { it.copy(level = CefrLevel.A1, informal = true) }
+        var data = LearningData(preferences = Preferences(practiceLevel = CefrLevel.A1, includeInformal = false))
+        data = WidgetSessionEngine.apply(data, informal, 7, WidgetAction.RENDER, now, day).validated()
+        assertTrue(data.widgetSessions.getValue(7).empty)
+        assertNull(data.widgetSessions.getValue(7).finishedAt)
+        assertEquals(data, WidgetSessionEngine.apply(data, informal, 7, WidgetAction.RENDER, later(1000), day))
+        data = data.copy(preferences = data.preferences.copy(includeInformal = true))
+        data = WidgetSessionEngine.apply(data, informal, 7, WidgetAction.RENDER, now, day).validated()
+        assertEquals(4, data.widgetSessions.getValue(7).cards.size)
+        assertTrue(data.widgetSessions.getValue(7).cards.all { it.informal })
+        assertTrue(data.reviews.isEmpty())
+    }
+
+    @Test fun `legacy widget gets informal metadata without losing its current face or page`() {
+        val raw = """{"widgetSessions":{"7":{"id":"legacy","cards":[{"wordId":"legacy-word","french":"C’est chouette !","english":"That is great!","example":"Ce livre est chouette.","exampleEnglish":"This book is great.","kind":"phrase"}],"revealed":true,"textOffset":3}}}"""
+        val before = com.aarsht7.motamot.data.codec.decodeFromString<LearningData>(raw).validated()
+        val word = Word("legacy-word", "C’est chouette !", "That is great!", "phrase", topic = "Greetings",
+            example = "Ce livre est chouette.", exampleEnglish = "This book is great.", informal = true)
+        val after = WidgetSessionEngine.apply(before, listOf(word), 7, WidgetAction.RENDER, now, day).validated()
+        val old = before.widgetSessions.getValue(7)
+        val updated = after.widgetSessions.getValue(7)
+        assertEquals(old.id, updated.id)
+        assertEquals(old.position, updated.position)
+        assertEquals(old.revealed, updated.revealed)
+        assertEquals(old.textOffset, updated.textOffset)
+        assertEquals(old.finishedAt, updated.finishedAt)
+        assertEquals(old.current!!.prompt(old.reverse), updated.current!!.prompt(updated.reverse))
+        assertTrue(updated.current!!.informal)
+        assertTrue(after.reviews.isEmpty())
+    }
+
     private val words = (0 until 80).map { Word("word-$it", "mot $it", "word $it", "phrase",
         topic = "Test", example = "Une phrase $it.", exampleEnglish = "A sentence $it.") }
     private val day = "2026-12-01"

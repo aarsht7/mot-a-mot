@@ -93,6 +93,18 @@ class WidgetViewsTest {
         assertNotEquals(intent, WidgetViews.action(context, 7, WidgetAction.KNOWN, session))
     }
 
+    @Test fun `informal cards show their level and register on both faces without formal tags`() {
+        val informal = session.copy(cards = listOf(card.copy(level = CefrLevel.B1, informal = true)))
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) for (revealed in listOf(false, true)) {
+            val view = render(informal.copy(revealed = revealed), theme)
+            val metadata = view.findViewById<TextView>(R.id.widget_type)
+            assertTrue(metadata.text.contains("B1"))
+            assertTrue(metadata.text.contains("Informal"))
+            assertTrue(metadata.contentDescription.toString().contains("Informal"))
+        }
+        assertFalse(render().findViewById<TextView>(R.id.widget_type).text.contains("Formal"))
+    }
+
     @Test fun `level metadata and empty levels fit the compact widget`() {
         val noun = session.copy(cards = listOf(card.copy(kind = "noun", gender = "f", level = CefrLevel.A1)))
         val view = render(noun, compact = true)
@@ -147,8 +159,11 @@ class WidgetViewsTest {
 
     @Test fun `longest published questions and answers fit two by two in both themes and large text`() {
         val words = codec.decodeFromString<Deck>(File("../content/deck.json").readText()).words
+        val informal = words.filter { it.informal }
         val worst = listOf(words.maxBy { it.french.length }, words.maxBy { it.english.length },
-            words.maxBy { it.example.length }, words.maxBy { it.exampleEnglish.length }).distinctBy { it.id }
+            words.maxBy { it.example.length }, words.maxBy { it.exampleEnglish.length },
+            informal.maxBy { it.french.length }, informal.maxBy { it.english.length },
+            informal.maxBy { it.example.length }, informal.maxBy { it.exampleEnglish.length }).distinctBy { it.id }
         for (scale in listOf(1f, 2f)) {
             val host = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = scale })
             for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK))
@@ -156,7 +171,7 @@ class WidgetViewsTest {
                     for (word in worst) for (sentence in listOf(false, true))
                         for (reverse in listOf(false, true)) for (revealed in listOf(false, true)) {
                             val snapshot = WidgetCard(word.id, word.french, word.english, word.example, word.exampleEnglish,
-                                word.kind, word.gender, sentence, word.level)
+                                word.kind, word.gender, sentence, word.level, word.informal)
                             var state = WidgetSession("longest", List(15) { snapshot.copy(wordId = "${word.id}-$it") }, position = 14,
                                 reverse = reverse, revealed = revealed, level = word.level)
                             val whole = if (revealed) snapshot.answer(reverse) else snapshot.prompt(reverse)

@@ -26,13 +26,15 @@ import com.aarsht7.motamot.model.*
 @Composable
 fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> Unit,
                 onRate: (Boolean, Long?) -> Unit, onRecallTime: () -> Long, onUndo: () -> Unit, onConjugate: () -> Unit,
-                onListen: () -> Unit, onRefresh: () -> Unit, onLevel: (CefrLevel?) -> Unit) {
+                onListen: () -> Unit, onRefresh: () -> Unit, onLevel: (CefrLevel?) -> Unit,
+                onIncludeInformal: (Boolean) -> Unit) {
     val context = LocalContext.current
     val spokenControls = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).isTouchExplorationEnabled
     val scroll = rememberScrollState()
     val level = state.data.preferences.practiceLevel
-    val available = state.deck?.words.orEmpty().filter { it.matchesLevel(level) }
-    LaunchedEffect(state.mode, state.singleWordPractice, level) { scroll.scrollTo(0) }
+    val includeInformal = state.data.preferences.includeInformal
+    val available = state.deck?.words.orEmpty().filter { it.matchesPractice(level, includeInformal) }
+    LaunchedEffect(state.mode, state.singleWordPractice, level, includeInformal) { scroll.scrollTo(0) }
     val description = if (state.singleWordPractice) "Practising a selected word. Choose a mix to explore the deck." else when (state.mode) {
         StudyMode.DAILY -> "Due reviews and words you haven't studied yet."
         StudyMode.LEARNING -> "Another look at the words you're practising."
@@ -54,7 +56,7 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
                 }
             }
             Spacer(Modifier.height(6.dp))
-            LevelSelector(state.deck?.words.orEmpty(), level, onLevel)
+            LevelSelector(state.deck?.words.orEmpty(), level, onLevel, includeInformal, onIncludeInformal)
             Spacer(Modifier.height(11.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 StatusPill(state.current?.let { state.data.reviews[it.id]?.knowledge } ?: Knowledge.NEW)
@@ -63,7 +65,7 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             Spacer(Modifier.height(14.dp))
             val word = state.current
             if(word != null) {
-                key(state.mode, state.singleWordPractice, level, word.id) {
+                key(state.mode, state.singleWordPractice, level, includeInformal, word.id) {
                     SwipeCard(word, state.revealed, state.data.preferences.reverse, state.data.preferences.reducedMotion,
                         onReveal, onRate, onRecallTime, onConjugate, Modifier.fillMaxWidth().heightIn(min = cardHeight))
                 }
@@ -97,23 +99,23 @@ fun StudyScreen(state: StudyState, onMode: (StudyMode) -> Unit, onReveal: () -> 
             } else {
                 Box(Modifier.fillMaxWidth().heightIn(min = cardHeight), contentAlignment = Alignment.Center) {
                     EmptyState(when {
-                        available.isEmpty() -> "No ${level?.name ?: "rated"} words yet."
+                        available.isEmpty() -> "No words match these filters."
                         state.singleWordPractice -> "Word reviewed."
                         state.mode == StudyMode.ALL -> "All words reviewed."
                         state.sessionCount > 0 -> "A little further along."
                         else -> "You're all caught up."
-                    }, if (available.isEmpty()) "Choose another level or update your word deck. Your progress is kept."
+                    }, if (available.isEmpty()) "Try another level or include informal words. Your progress is kept."
                     else if (state.singleWordPractice) "Choose All words to keep practising the full deck." else when (state.mode) {
                         StudyMode.ALL -> "You've reached the end of the full deck. Start again whenever you like."
                         StudyMode.LEARNING -> "Words you miss or recall slowly will appear here."
                         StudyMode.DAILY -> "Your next reviews will appear when they're due. Explore the full deck with All words."
                     }, when {
-                        available.isEmpty() -> "Show all levels"
+                        available.isEmpty() -> "Show all words"
                         state.singleWordPractice -> "Explore all words"
                         state.mode == StudyMode.ALL -> "Start all words again"
                         else -> "Check for due words"
                     }, when {
-                        available.isEmpty() -> ({ onLevel(null) })
+                        available.isEmpty() -> ({ onLevel(null); onIncludeInformal(true) })
                         state.singleWordPractice -> ({ onMode(StudyMode.ALL) })
                         else -> onRefresh
                     })

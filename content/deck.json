@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": 3,
+  "version": 4,
   "language": "fr-FR",
   "words": [
     {
@@ -1796,7 +1796,8 @@
       "topic": "Slang & informal French",
       "example": "Salut, tu vas bien ?",
       "exampleEnglish": "Hi, are you well?",
-      "note": "Informal greeting or farewell. Use bonjour in a formal encounter."
+      "note": "Informal greeting or farewell. Use bonjour in a formal encounter.",
+      "informal": true
     },
     {
       "id": "ouais",
@@ -1807,7 +1808,8 @@
       "topic": "Slang & informal French",
       "example": "Ouais, je viens aussi.",
       "exampleEnglish": "Yeah, I am coming too.",
-      "note": "Very informal spoken oui. Prefer oui with people you address formally."
+      "note": "Very informal spoken oui. Prefer oui with people you address formally.",
+      "informal": true
     },
     {
       "id": "a-plus",
@@ -1818,7 +1820,8 @@
       "topic": "Slang & informal French",
       "example": "À plus, on se voit demain !",
       "exampleEnglish": "See you later, see you tomorrow!",
-      "note": "Informal farewell, shortened from à plus tard."
+      "note": "Informal farewell, shortened from à plus tard.",
+      "informal": true
     },
     {
       "id": "cest-chouette",
@@ -1829,7 +1832,8 @@
       "topic": "Slang & informal French",
       "example": "Un pique-nique ? C’est chouette !",
       "exampleEnglish": "A picnic? That is great!",
-      "note": "Informal and friendly. Chouette here means nice or great, rather than an owl."
+      "note": "Informal and friendly. Chouette here means nice or great, rather than an owl.",
+      "informal": true
     },
     {
       "id": "emprunter",
@@ -2124,7 +2128,8 @@
       "example": "Je retrouve mes potes au café.",
       "exampleEnglish": "I am meeting my mates at the café.",
       "gender": "m/f",
-      "note": "Slang / familiar speech. Use ami or amie in a neutral context."
+      "note": "Slang / familiar speech. Use ami or amie in a neutral context.",
+      "informal": true
     },
     {
       "id": "boulot",
@@ -2136,7 +2141,8 @@
       "example": "Je finis le boulot à dix-huit heures.",
       "exampleEnglish": "I finish work at six p.m.",
       "gender": "m",
-      "note": "Familiar speech. Travail is the neutral alternative."
+      "note": "Familiar speech. Travail is the neutral alternative.",
+      "informal": true
     },
     {
       "id": "ca-roule",
@@ -2147,7 +2153,8 @@
       "topic": "Slang & informal French",
       "example": "Salut, ça roule aujourd’hui ?",
       "exampleEnglish": "Hi, all good today?",
-      "note": "Familiar greeting. Ça roule can also mean that things are going well."
+      "note": "Familiar greeting. Ça roule can also mean that things are going well.",
+      "informal": true
     },
     {
       "id": "jai-la-flemme",
@@ -2158,7 +2165,8 @@
       "topic": "Slang & informal French",
       "example": "J’ai la flemme de sortir ce soir.",
       "exampleEnglish": "I cannot be bothered to go out tonight.",
-      "note": "Very informal. Expresses a lack of motivation, rather than physical inability."
+      "note": "Very informal. Expresses a lack of motivation, rather than physical inability.",
+      "informal": true
     },
     {
       "id": "ameliorer",
@@ -2450,7 +2458,8 @@
       "example": "Je n’ai pas assez de fric pour ce voyage.",
       "exampleEnglish": "I do not have enough cash for this trip.",
       "gender": "m",
-      "note": "Slang / familiar speech. Argent is the neutral word."
+      "note": "Slang / familiar speech. Argent is the neutral word.",
+      "informal": true
     },
     {
       "id": "cest-nickel",
@@ -2461,7 +2470,8 @@
       "topic": "Slang & informal French",
       "example": "Tu as tout rangé ? C’est nickel !",
       "exampleEnglish": "Have you tidied everything up? That is spot on!",
-      "note": "Familiar approval: perfect, spotless or exactly right, depending on context."
+      "note": "Familiar approval: perfect, spotless or exactly right, depending on context.",
+      "informal": true
     },
     {
       "id": "ca-me-saoule",
@@ -2472,7 +2482,8 @@
       "topic": "Slang & informal French",
       "example": "Attendre sans aucune nouvelle, ça me saoule.",
       "exampleEnglish": "Waiting without any news is really getting on my nerves.",
-      "note": "Very informal and blunt. Saouler and soûler are both accepted spellings."
+      "note": "Very informal and blunt. Saouler and soûler are both accepted spellings.",
+      "informal": true
     },
     {
       "id": "cest-la-galere",
@@ -2483,7 +2494,8 @@
       "topic": "Slang & informal French",
       "example": "Sans voiture ici, c’est la galère.",
       "exampleEnglish": "Without a car here, it is a real hassle.",
-      "note": "Familiar expression for a difficult, frustrating situation; not a literal galley."
+      "note": "Familiar expression for a difficult, frustrating situation; not a literal galley.",
+      "informal": true
     },
     {
       "id": "revendiquer",
@@ -2777,7 +2789,8 @@
       "topic": "Slang & informal French",
       "example": "Cette histoire est un peu chelou.",
       "exampleEnglish": "This story is a bit dodgy.",
-      "note": "Slang / verlan from louche. Very informal; not suitable for formal correspondence."
+      "note": "Slang / verlan from louche. Very informal; not suitable for formal correspondence.",
+      "informal": true
     },
     {
       "id": "relou",
@@ -2788,7 +2801,8 @@
       "topic": "Slang & informal French",
       "example": "Ce bruit toute la nuit, c’est relou.",
       "exampleEnglish": "That noise all night is a pain.",
-      "note": "Slang / verlan from lourd. Blunt and familiar; use agaçant in a neutral context."
+      "note": "Slang / verlan from lourd. Blunt and familiar; use agaçant in a neutral context.",
+      "informal": true
     },
     {
       "id": "jai-le-seum",
@@ -2799,7 +2813,8 @@
       "topic": "Slang & informal French",
       "example": "J’ai le seum : le concert est annulé.",
       "exampleEnglish": "I am gutted: the concert is cancelled.",
-      "note": "Contemporary slang in France for frustration or resentment. Very informal."
+      "note": "Contemporary slang in France for frustration or resentment. Very informal.",
+      "informal": true
     },
     {
       "id": "laisse-tomber",
@@ -2810,7 +2825,8 @@
       "topic": "Slang & informal French",
       "example": "Il ne répond pas ? Laisse tomber pour ce soir.",
       "exampleEnglish": "He is not answering? Leave it for tonight.",
-      "note": "Familiar and potentially dismissive. This is the figurative sense, not drop it physically."
+      "note": "Familiar and potentially dismissive. This is the figurative sense, not drop it physically.",
+      "informal": true
     },
     {
       "id": "expliciter",
@@ -3102,7 +3118,8 @@
       "topic": "Slang & informal French",
       "example": "Ses promesses sans lendemain, c’est du pipeau.",
       "exampleEnglish": "Those empty promises are a load of nonsense.",
-      "note": "Slang / familiar, dismissive speech. Pipeau figuratively means empty or deceptive talk."
+      "note": "Slang / familiar, dismissive speech. Pipeau figuratively means empty or deceptive talk.",
+      "informal": true
     },
     {
       "id": "tire-par-les-cheveux",
@@ -3113,7 +3130,8 @@
       "topic": "Slang & informal French",
       "example": "Son explication est vraiment tirée par les cheveux.",
       "exampleEnglish": "Their explanation is really far-fetched.",
-      "note": "Familiar idiom for a strained explanation. Tiré agrees with the noun it describes."
+      "note": "Familiar idiom for a strained explanation. Tiré agrees with the noun it describes.",
+      "informal": true
     },
     {
       "id": "pousser-le-bouchon",
@@ -3124,7 +3142,8 @@
       "topic": "Slang & informal French",
       "example": "Tu demandes encore une faveur ? Il ne faut pas pousser le bouchon.",
       "exampleEnglish": "Are you asking for another favour? Do not push your luck.",
-      "note": "Familiar warning that someone is going too far in their demands or behaviour."
+      "note": "Familiar warning that someone is going too far in their demands or behaviour.",
+      "informal": true
     },
     {
       "id": "pas-sortis-de-lauberge",
@@ -3135,7 +3154,8 @@
       "topic": "Slang & informal French",
       "example": "Avec cette nouvelle panne, on n’est pas sortis de l’auberge.",
       "exampleEnglish": "With this new breakdown, we are not out of the woods yet.",
-      "note": "Familiar, often wry idiom: the difficulties continue. Sortis agrees with the group meant by on."
+      "note": "Familiar, often wry idiom: the difficulties continue. Sortis agrees with the group meant by on.",
+      "informal": true
     },
     {
       "id": "corroborer",
@@ -3432,7 +3452,8 @@
       "topic": "Slang & informal French",
       "example": "Changer le nom sans changer le contenu, c’est kif-kif bourricot.",
       "exampleEnglish": "Changing the name without changing the content makes no real difference.",
-      "note": "Highly familiar, playful expression for two alternatives being much the same. Avoid formal writing."
+      "note": "Highly familiar, playful expression for two alternatives being much the same. Avoid formal writing.",
+      "informal": true
     },
     {
       "id": "pedaler-dans-la-choucroute",
@@ -3443,7 +3464,8 @@
       "topic": "Slang & informal French",
       "example": "Sans consignes claires, l’équipe pédale dans la choucroute.",
       "exampleEnglish": "Without clear instructions, the team is floundering and getting nowhere.",
-      "note": "Familiar, humorous idiom for confused or ineffective effort; potentially mocking."
+      "note": "Familiar, humorous idiom for confused or ineffective effort; potentially mocking.",
+      "informal": true
     },
     {
       "id": "hopital-charite",
@@ -3454,7 +3476,8 @@
       "topic": "Slang & informal French",
       "example": "Il critique mon retard alors qu’il n’est jamais à l’heure : c’est l’hôpital qui se moque de la charité.",
       "exampleEnglish": "He criticises me for being late when he is never on time: that is the pot calling the kettle black.",
-      "note": "Familiar, ironic rebuke for accusing others of a fault one shares. It can sound confrontational."
+      "note": "Familiar, ironic rebuke for accusing others of a fault one shares. It can sound confrontational.",
+      "informal": true
     },
     {
       "id": "dents-rayent-parquet",
@@ -3465,7 +3488,8 @@
       "topic": "Slang & informal French",
       "example": "Depuis sa promotion, on dit qu’il a les dents qui rayent le parquet.",
       "exampleEnglish": "Since his promotion, people say he is ruthlessly ambitious.",
-      "note": "Very familiar, disapproving exaggeration of avoir les dents longues; implies excessive ambition."
+      "note": "Very familiar, disapproving exaggeration of avoir les dents longues; implies excessive ambition.",
+      "informal": true
     }
   ]
 }

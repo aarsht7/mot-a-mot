@@ -15,6 +15,7 @@ data class Word(
     val note: String = "",
     val conjugations: Map<String, List<String>> = emptyMap(),
     val level: CefrLevel? = null,
+    val informal: Boolean = false,
 )
 
 /** Suggested difficulty for the displayed meaning, not a proficiency assessment. */
@@ -24,6 +25,9 @@ data class Word(
 }
 
 fun Word.matchesLevel(selected: CefrLevel?): Boolean = selected == null || level == selected
+
+fun Word.matchesPractice(level: CefrLevel?, includeInformal: Boolean = true): Boolean =
+    matchesLevel(level) && (includeInformal || !informal)
 
 @Serializable
 data class Deck(val schemaVersion: Int, val version: Int, val language: String, val words: List<Word>) {
@@ -73,6 +77,7 @@ data class Preferences(
     val showRatingButtons: Boolean = false,
     val reverse: Boolean = false,
     val practiceLevel: CefrLevel? = null,
+    val includeInformal: Boolean = true,
 )
 
 @Serializable

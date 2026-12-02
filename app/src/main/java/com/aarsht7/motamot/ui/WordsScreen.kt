@@ -23,22 +23,24 @@ private fun normalized(text: String): String = Normalizer.normalize(text, Normal
     .replace(Regex("\\p{M}"), "").lowercase(Locale.ROOT)
 
 @Composable
-fun WordsScreen(state: StudyState, onWord: (Word) -> Unit, onLevel: (CefrLevel?) -> Unit) {
+fun WordsScreen(state: StudyState, onWord: (Word) -> Unit, onLevel: (CefrLevel?) -> Unit,
+                onIncludeInformal: (Boolean) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
     val level = state.data.preferences.practiceLevel
-    val matches = remember(state.deck, state.data.reviews, query, filter, level) {
+    val includeInformal = state.data.preferences.includeInformal
+    val matches = remember(state.deck, state.data.reviews, query, filter, level, includeInformal) {
         state.deck?.words.orEmpty().filter {
             val r = state.data.reviews[it.id]?.knowledge ?: Knowledge.NEW
-            it.matchesLevel(level) && (filter == "All" || filter == "Verbs" && it.kind == "verb" || filter == "Nouns" && it.kind == "noun" ||
+            it.matchesPractice(level, includeInformal) && (filter == "All" || filter == "Verbs" && it.kind == "verb" || filter == "Nouns" && it.kind == "noun" ||
                 filter == "Learning" && r in setOf(Knowledge.AGAIN, Knowledge.LEARNING) || filter == "Known" && r == Knowledge.KNOWN) &&
-                normalized("${it.french} ${it.english} ${it.topic}").contains(normalized(query.trim()))
+                normalized("${it.french} ${it.english} ${it.topic} ${if (it.informal) "informal" else ""}").contains(normalized(query.trim()))
         }
     }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(top = 10.dp, bottom = 20.dp)) {
         item { PageTitle("Your words.", "Make yourself at home in French.") }
-        item { LevelSelector(state.deck?.words.orEmpty(), level, onLevel) }
+        item { LevelSelector(state.deck?.words.orEmpty(), level, onLevel, includeInformal, onIncludeInformal) }
         item {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 10.dp),
                 leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Find a word or meaning") },
@@ -61,6 +63,7 @@ fun WordsScreen(state: StudyState, onWord: (Word) -> Unit, onLevel: (CefrLevel?)
                         Text(word.french, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(word.english, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("${word.kind}${word.gender?.let { " · $it" }.orEmpty()}${word.level?.let { " · ${it.name}" }.orEmpty()} · ${word.topic}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (word.informal) InformalTag()
                     }
                     StatusPill(state.data.reviews[word.id]?.knowledge ?: Knowledge.NEW)
                 }

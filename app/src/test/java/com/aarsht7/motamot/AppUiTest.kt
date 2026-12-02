@@ -56,8 +56,51 @@ class AppUiTest {
         ui.runOnIdle {
             val intent = org.robolectric.Shadows.shadowOf(ui.activity).nextStartedActivity
             org.junit.Assert.assertEquals(FeedbackActivity::class.java.name, intent.component?.className)
-            org.junit.Assert.assertEquals(3, intent.getIntExtra(FeedbackActivity.EXTRA_DECK_VERSION, 0))
+            val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+            org.junit.Assert.assertEquals(requireNotNull(model.state.value.deck).version,
+                intent.getIntExtra(FeedbackActivity.EXTRA_DECK_VERSION, 0))
         }
+    }
+
+    @Test fun informalCheckboxFiltersCardsPersistsAndKeepsHiddenReviews() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val review = Review(Knowledge.KNOWN, successes = 2, dueAt = Long.MAX_VALUE, reviews = 6)
+        ui.runOnIdle {
+            model.importBackup(codec.encodeToString(LearningData(welcomed = true,
+                preferences = Preferences(theme = ThemeMode.LIGHT, practiceLevel = CefrLevel.A1),
+                reviews = mapOf("salut" to review))))
+        }
+        ui.onNodeWithText("Words").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("salut")
+        ui.onNodeWithText("Salut !").assertIsDisplayed()
+        ui.onNodeWithTag("informal-tag", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Formal").assertDoesNotExist()
+        ui.onNodeWithTag("include-informal").assertIsOn().performClick()
+        ui.onNodeWithTag("include-informal").assertIsOff()
+        ui.onNodeWithText("No words here yet.").assertIsDisplayed()
+        ui.onNodeWithTag("informal-tag", useUnmergedTree = true).assertDoesNotExist()
+        ui.runOnIdle {
+            val data = codec.decodeFromString<LearningData>(model.export())
+            org.junit.Assert.assertFalse(data.preferences.includeInformal)
+            org.junit.Assert.assertEquals(CefrLevel.A1, data.preferences.practiceLevel)
+            org.junit.Assert.assertEquals(review, data.reviews["salut"])
+            val informalIds = model.state.value.deck!!.words.filter { it.informal }.map { it.id }.toSet()
+            org.junit.Assert.assertTrue(model.state.value.queue.none { it in informalIds })
+        }
+        ui.waitUntil(15000) {
+            runCatching { codec.decodeFromString<LearningData>(File(ui.activity.filesDir, "learning-v1.json").readText()) }
+                .getOrNull()?.preferences?.includeInformal == false
+        }
+        ui.activityRule.scenario.recreate()
+        val recreated = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        ui.waitUntil(15000) { !recreated.state.value.loading }
+        ui.onNodeWithTag("include-informal").assertIsOff()
+        ui.runOnIdle { org.junit.Assert.assertEquals(review, recreated.state.value.data.reviews["salut"]) }
+        ui.onNodeWithText("Settings").performClick()
+        ui.onNodeWithTag("include-informal").performScrollTo().assertIsOff().performClick()
+        ui.onNodeWithTag("include-informal").assertIsOn()
+        ui.onNodeWithText("Study").performClick()
+        ui.onNodeWithTag("include-informal").assertIsOn()
     }
 
     @Test fun revealSwipeAndUndo() {

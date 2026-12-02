@@ -20,6 +20,7 @@ for word in deck['words']:
         assert isinstance(word[key], str) and word[key].strip() and len(word[key]) <= 500, (word['id'], key)
     assert word['kind'] in {'noun', 'verb', 'adjective', 'adverb', 'phrase'}
     assert word.get('level') in {'A1', 'A2', 'B1', 'B2', 'C1', 'C2'}, (word['id'], 'level')
+    assert isinstance(word.get('informal', False), bool), (word['id'], 'informal')
     assert len(word.get('note', '')) <= 1000
     assert word.get('gender') in {'m', 'f', 'm/f'} if word['kind'] == 'noun' else word.get('gender') is None
     conjugations = word.get('conjugations', {})

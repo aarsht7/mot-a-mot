@@ -60,11 +60,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 if (data != null) {
                     val projected = project(data)
                     val old = mutable.value
-                    val levelChanged = projected.preferences.practiceLevel != old.data.preferences.practiceLevel
+                    val filtersChanged = projected.preferences.practiceLevel != old.data.preferences.practiceLevel ||
+                        projected.preferences.includeInformal != old.data.preferences.includeInformal
                     val externalReview = projected.widgetRevision != old.data.widgetRevision
                     val validUndo = undo?.let { projected.reviews[it.wordId]?.lastEventId == it.eventId } ?: false
-                    val queue = if (levelChanged) ReviewEngine.queue(old.deck?.words.orEmpty(), projected.reviews,
-                        old.mode, System.currentTimeMillis(), projected.preferences.practiceLevel)
+                    val queue = if (filtersChanged) ReviewEngine.queue(old.deck?.words.orEmpty(), projected.reviews,
+                        old.mode, System.currentTimeMillis(), projected.preferences.practiceLevel, projected.preferences.includeInformal)
                     else if (externalReview && old.mode != StudyMode.ALL) old.queue.filter { id ->
                         val review = projected.reviews[id] ?: Review()
                         if (old.mode == StudyMode.DAILY) review.dueAt <= System.currentTimeMillis()
@@ -72,13 +73,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                     } else old.queue
                     mutable.value = old.copy(data = projected, queue = queue,
                         canUndo = if (externalReview && !validUndo) false else old.canUndo)
-                    if (levelChanged) {
+                    if (filtersChanged) {
                         mutable.value = mutable.value.copy(singleWordPractice = false, revealed = false, assisted = false,
                             canUndo = false, sessionCount = 0)
                         undo = null
                     }
                     if (externalReview && !validUndo) undo = null
-                    if (levelChanged || queue.firstOrNull() != old.queue.firstOrNull()) resetClock()
+                    if (filtersChanged || queue.firstOrNull() != old.queue.firstOrNull()) resetClock()
                 }
             }
         }
@@ -190,13 +191,16 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun rebuild() {
         val s = mutable.value
         mutable.value = s.copy(queue = ReviewEngine.queue(s.deck?.words.orEmpty(), s.data.reviews, s.mode,
-            System.currentTimeMillis(), s.data.preferences.practiceLevel),
+            System.currentTimeMillis(), s.data.preferences.practiceLevel, s.data.preferences.includeInformal),
             singleWordPractice = false, revealed = false, assisted = false, canUndo = false, sessionCount = 0)
         undo = null
         resetClock()
     }
 
     fun practice(word: Word) {
+        val state = mutable.value
+        val current = state.deck?.words?.firstOrNull { it.id == word.id } ?: return
+        if (!current.matchesPractice(state.data.preferences.practiceLevel, state.data.preferences.includeInformal)) return
         mutable.value = mutable.value.copy(destination = Destination.STUDY, mode = StudyMode.ALL,
             singleWordPractice = true, queue = listOf(word.id), revealed = false, assisted = false, canUndo = false, sessionCount = 0)
         undo = null
@@ -209,7 +213,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val data = s.data.copy(preferences = updated)
         mutable.value = s.copy(data = data)
         persist({ latest -> latest.copy(preferences = change(latest.preferences)) })
-        if (updated.practiceLevel != s.data.preferences.practiceLevel) rebuild()
+        if (updated.practiceLevel != s.data.preferences.practiceLevel || updated.includeInformal != s.data.preferences.includeInformal) rebuild()
         if (updated.reverse != s.data.preferences.reverse) {
             mutable.value = mutable.value.copy(revealed = false, assisted = false)
             resetClock()
@@ -217,6 +221,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectLevel(level: CefrLevel?) = preferences { it.copy(practiceLevel = level) }
+
+    fun includeInformal(include: Boolean) = preferences { it.copy(includeInformal = include) }
 
     fun welcome() {
         val data = mutable.value.data.copy(welcomed = true)
