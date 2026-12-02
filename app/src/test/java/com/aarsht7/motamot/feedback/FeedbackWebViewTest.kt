@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
+import android.webkit.TestWebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -80,10 +80,10 @@ class FeedbackWebViewTest {
     @Test fun resourceErrorsDoNotHideAWorkingFormButMainPageErrorsPersist() {
         view.start()
         val client = view.webViewClient
-        client.onReceivedError(view, request("https://example.com/icon", main = false), networkError())
+        client.onReceivedError(view, request("https://example.com/icon", main = false), TestWebResourceError())
         client.onPageFinished(view, FEEDBACK_FORM_URL)
         assertEquals(FeedbackLoadState.READY, states.last())
-        client.onReceivedError(view, request(FEEDBACK_FORM_URL), networkError())
+        client.onReceivedError(view, request(FEEDBACK_FORM_URL), TestWebResourceError())
         client.onPageFinished(view, FEEDBACK_FORM_URL)
         assertEquals(FeedbackLoadState.FAILED, states.last())
     }
@@ -165,8 +165,4 @@ class FeedbackWebViewTest {
         override fun getRequestHeaders() = emptyMap<String, String>()
     }
 
-    private fun networkError() = object : WebResourceError() {
-        override fun getErrorCode() = -2
-        override fun getDescription(): CharSequence = "No connection"
-    }
 }

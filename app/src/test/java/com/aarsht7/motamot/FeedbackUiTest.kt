@@ -3,7 +3,7 @@ package com.aarsht7.motamot
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.WebResourceError
+import android.webkit.TestWebResourceError
 import android.webkit.WebResourceRequest
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -29,10 +29,7 @@ class FeedbackUiTest {
         lateinit var original: FeedbackWebView
         ui.runOnIdle {
             original = requireNotNull(findWebView(ui.activity.window.decorView))
-            original.webViewClient.onReceivedError(original, request(), object : WebResourceError() {
-                override fun getErrorCode() = -2
-                override fun getDescription(): CharSequence = "No connection"
-            })
+            original.webViewClient.onReceivedError(original, request(), TestWebResourceError())
         }
         ui.onNodeWithText("Couldn't open the form").assertIsDisplayed()
         ui.onNodeWithText("Open in browser").performClick()
