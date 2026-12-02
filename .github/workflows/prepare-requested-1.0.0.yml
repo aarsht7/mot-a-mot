@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: '0939ccaaeb148488f4359ce327e7560f63cf90c8'
+          ref: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
           persist-credentials: false
       - name: Check explicit user release version and signing configuration
         env:
@@ -36,6 +36,7 @@ jobs:
           import base64, os, pathlib, re, sys
           sys.path.insert(0, 'scripts')
           from release_downloads import APIError, GitHub
+          from verify_user_apk import normalize_signing_secret
           version = re.search(r'versionName = "([^"]+)"', pathlib.Path('app/build.gradle.kts').read_text()).group(1)
           assert re.fullmatch(r'\d+\.\d+\.\d+', os.environ['VERSION']), 'Use a stable x.y.z version'
           assert os.environ['VERSION'] == version, 'Requested version must match Android versionName'
@@ -50,11 +51,20 @@ jobs:
                   raise SystemExit('This version already has a tag or draft/release. Review it instead of replacing it.')
           for key in ['KEYSTORE', 'STORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']:
               assert os.environ.get(key), f'Missing release signing secret: {key}'
+          credentials = {target: normalize_signing_secret(os.environ[source]) for target, source in {
+              'ANDROID_KEYSTORE_PASSWORD': 'STORE_PASSWORD',
+              'ANDROID_KEY_ALIAS': 'KEY_ALIAS',
+              'ANDROID_KEY_PASSWORD': 'KEY_PASSWORD',
+          }.items()}
+          for value in credentials.values():
+              print('::add-mask::' + value.replace('%', '%25'))
           destination = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mot-a-mot-user.jks'
           destination.write_bytes(base64.b64decode(''.join(os.environ['KEYSTORE'].split()), validate=True))
           destination.chmod(0o600)
           with open(os.environ['GITHUB_ENV'], 'a') as output:
               output.write(f'RELEASE_TAG=v{version}\n')
+              for key, value in credentials.items():
+                  output.write(f'{key}={value}\n')
           PY
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -64,8 +74,6 @@ jobs:
       - name: Verify configured permanent signing key
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           python3 - <<'PY'
           import hashlib, os, pathlib, subprocess, sys
@@ -93,10 +101,7 @@ jobs:
       - name: Verify and build the explicitly requested user release
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: GITHUB_SHA='0939ccaaeb148488f4359ce327e7560f63cf90c8' ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
+        run: GITHUB_SHA='82cc0a2e09b29e72cc17800cc7b844c5e503ca9c' ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
       - name: Prepare user release files
         run: |
           mkdir release-files
@@ -106,9 +111,7 @@ jobs:
       - name: Verify the production APK and permanent signing certificate
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mot-a-mot-user.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: GITHUB_SHA='0939ccaaeb148488f4359ce327e7560f63cf90c8' python3 scripts/verify_user_apk.py release-files/mot-a-mot.apk
+        run: GITHUB_SHA='82cc0a2e09b29e72cc17800cc7b844c5e503ca9c' python3 scripts/verify_user_apk.py release-files/mot-a-mot.apk
       - name: Prepare release notes with verified build details
         env:
           VERSION: '1.0.0'
@@ -131,7 +134,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SOURCE_SHA: '0939ccaaeb148488f4359ce327e7560f63cf90c8'
+          SOURCE_SHA: '82cc0a2e09b29e72cc17800cc7b844c5e503ca9c'
         run: |
           gh release create "$RELEASE_TAG" release-files/mot-a-mot.apk release-files/SHA256SUMS --target "$SOURCE_SHA" --draft --notes-file release-notes.md --title "Mot à Mot $RELEASE_TAG"
           printf 'Prepared unpublished draft: https://github.com/%s/releases\n' "$GH_REPO" >> "$GITHUB_STEP_SUMMARY"

@@ -13,6 +13,14 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def normalize_signing_secret(value):
+    # Text-file copy/paste can append CR/LF; preserve meaningful password spaces.
+    value = value.rstrip("\r\n")
+    if not value or "\r" in value or "\n" in value:
+        raise ValueError("Signing credentials must be nonempty single-line values.")
+    return value
+
+
 def check_manifest(badging, version, code):
     package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", badging, re.M)
     if package is None or package.groups() != ("com.aarsht7.motamot", str(code), version):
