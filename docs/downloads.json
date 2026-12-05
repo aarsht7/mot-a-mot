@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "trackingStartedAt": "2026-12-02T13:13:55Z",
-  "lastCheckedAt": "2026-12-04T05:56:32Z",
+  "lastCheckedAt": "2026-12-05T14:21:00Z",
   "totals": {
     "development": 6,
-    "user": 5,
-    "all": 11
+    "user": 6,
+    "all": 12
   },
   "assets": [
     {
@@ -59,7 +59,7 @@
       "release": "v1.0.1",
       "name": "mot-a-mot.apk",
       "createdAt": "2026-12-02T21:42:48Z",
-      "downloadCount": 2,
+      "downloadCount": 3,
       "available": true
     },
     {
