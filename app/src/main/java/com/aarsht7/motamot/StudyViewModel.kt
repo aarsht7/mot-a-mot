@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import java.time.LocalDate
+import java.util.Collections
 import java.util.UUID
+import kotlin.random.Random
 
 data class StudyState(
     val loading: Boolean = true,
@@ -35,6 +37,7 @@ data class StudyState(
     val releaseUrl: String? = null,
 ) {
     val current: Word? get() = deck?.words?.firstOrNull { it.id == queue.firstOrNull() }
+    val canShuffle: Boolean get() = !loading && queue.size > 1
     val today: Int get() = data.dailyCounts[LocalDate.now().toString()] ?: 0
 }
 
@@ -186,6 +189,17 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (current.mode == mode && !current.singleWordPractice && current.queue.isNotEmpty()) return
         mutable.value = current.copy(mode = mode)
         rebuild()
+    }
+
+    fun shuffle() {
+        val s = mutable.value
+        if (!s.canShuffle) return
+        val queue = s.queue.toMutableList()
+        // Pick a different first card, then mix the previous card into the remaining ones.
+        Collections.swap(queue, 0, Random.nextInt(1, queue.size))
+        queue.subList(1, queue.size).shuffle()
+        mutable.value = s.copy(queue = queue, revealed = false, assisted = false)
+        resetClock()
     }
 
     fun rebuild() {

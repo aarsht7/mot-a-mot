@@ -12,6 +12,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -121,10 +123,19 @@ class MainActivity : ComponentActivity() {
         Scaffold(containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             topBar = {
-                Row(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Box(Modifier.statusBarsPadding().fillMaxWidth().padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center) {
                     Image(painterResource(if (lightBar) R.drawable.brand_wordmark_light else R.drawable.brand_wordmark_dark),
                         contentDescription = "Mot à Mot", modifier = Modifier.width(84.dp).height(72.dp).testTag("brand-logo"))
+                    if (state.destination == Destination.STUDY && state.canShuffle) {
+                        Row(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp),
+                            horizontalArrangement = Arrangement.End) {
+                            RoundAction("Shuffle deck", Icons.Outlined.Shuffle) {
+                                engine?.stop()
+                                vm.shuffle()
+                            }
+                        }
+                    }
                 }
             },
             bottomBar = { Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {

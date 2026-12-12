@@ -19,6 +19,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Before
 import org.junit.Test
@@ -139,6 +144,71 @@ class AppUiTest {
         ui.onNodeWithText("apprendre").assertIsDisplayed()
         ui.onNodeWithTag("translation", useUnmergedTree = true).assertDoesNotExist()
         ui.onNodeWithText("0 / 15 today").assertIsDisplayed()
+    }
+
+    @Test fun shuffleKeepsTheFilteredRemainderAndLastReviewUndoable() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val reviewed = ui.runOnIdle {
+            model.preferences { it.copy(practiceLevel = CefrLevel.A1, includeInformal = false) }
+            model.setMode(StudyMode.ALL)
+            val id = model.state.value.queue.first()
+            model.rate(false)
+            model.markAssisted()
+            id
+        }
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertExists()
+        val before = model.state.value
+        ui.onNodeWithContentDescription("Shuffle deck").assertIsDisplayed().assertIsEnabled()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
+        ui.onNodeWithTag("translation", useUnmergedTree = true).assertDoesNotExist()
+        val after = model.state.value
+        assertNotEquals(before.queue.first(), after.queue.first())
+        assertEquals(before.queue.sorted(), after.queue.sorted())
+        assertEquals(StudyMode.ALL, after.mode)
+        assertEquals(before.data.preferences, after.data.preferences)
+        assertEquals(before.data.reviews, after.data.reviews)
+        assertEquals(before.data.dailyCounts, after.data.dailyCounts)
+        assertEquals(1, after.sessionCount)
+        assertFalse(after.assisted)
+        assertTrue(after.canUndo)
+        ui.onNodeWithTag("card-prompt", useUnmergedTree = true).assertTextEquals(requireNotNull(after.current).french)
+        ui.onNodeWithContentDescription("Undo last swipe").performScrollTo().performClick()
+        ui.runOnIdle {
+            assertEquals(listOf(reviewed) + after.queue, model.state.value.queue)
+            assertEquals(0, model.state.value.sessionCount)
+        }
+    }
+
+    @Test fun shuffleSwapsTwoLearningCardsAndIsUnavailableWithFewerThanTwo() {
+        val model = ViewModelProvider(ui.activity)[StudyViewModel::class.java]
+        val shuffle = ui.onNodeWithContentDescription("Shuffle deck")
+        shuffle.assertIsDisplayed()
+        val pair = ui.runOnIdle {
+            val ids = model.state.value.queue.take(2)
+            model.rate(false)
+            model.rate(false)
+            model.setMode(StudyMode.LEARNING)
+            assertEquals(ids, model.state.value.queue)
+            ids
+        }
+        shuffle.performClick()
+        ui.runOnIdle { assertEquals(pair.reversed(), model.state.value.queue) }
+        shuffle.performClick()
+        ui.runOnIdle {
+            assertEquals(pair, model.state.value.queue)
+            model.rate(true)
+            model.reveal()
+            model.shuffle()
+            assertTrue(model.state.value.revealed)
+            assertEquals(pair.drop(1), model.state.value.queue)
+        }
+        shuffle.assertDoesNotExist()
+        ui.runOnIdle { model.rate(true) }
+        shuffle.assertDoesNotExist()
+        ui.runOnIdle {
+            model.shuffle()
+            assertTrue(model.state.value.queue.isEmpty())
+        }
     }
 
     @Test fun conjugationAndDarkTheme() {
