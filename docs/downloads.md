@@ -8,7 +8,7 @@ Generated from GitHub release asset counters. Updated daily and around publishin
 | Mot à Mot (user) | 8 |
 | **Both apps** | **14** |
 
-Tracking started: 2026-12-02T13:13:55Z. Last checked: 2026-12-12T15:02:19Z (UTC).
+Tracking started: 2026-12-02T13:13:55Z. Last checked: 2026-12-12T15:02:29Z (UTC).
 
 Counts include every APK across the tracked releases. ZIP archives and checksums are excluded. These are downloads, including repeat downloads, rather than unique people or installations.
 
